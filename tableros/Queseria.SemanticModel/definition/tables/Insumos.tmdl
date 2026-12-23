@@ -1,0 +1,56 @@
+table Insumos
+	lineageTag: fbe31cb0-6684-4135-ad32-472f8b912f98
+
+	measure 'Días que alcanza' = MIN(Insumos[Alcanza (días)])
+		formatString: #,0.0
+		lineageTag: 0aaeccfd-dbd7-49d4-afea-40fe87b98c7a
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: dd84bd7c-fafa-4640-afc0-f1e60342bea7
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Insumo
+		dataType: string
+		lineageTag: d93b2edb-f161-4fe1-a72f-acf75b7eab42
+		summarizeBy: none
+		sourceColumn: insumo
+
+	column Medida
+		dataType: string
+		lineageTag: 37a55445-8e02-4455-a1e9-80e68f558b7b
+		summarizeBy: none
+		sourceColumn: medida
+
+	column Consumido
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 00d0464e-95a6-460e-a34b-5551061bc218
+		summarizeBy: none
+		sourceColumn: consumido
+
+	column 'Queda hoy'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: c87fc817-c792-43f2-aeec-57cf7f7fe005
+		summarizeBy: none
+		sourceColumn: queda_hoy
+
+	column 'Alcanza (días)'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 6597de16-28e0-4c10-af57-97c380f80665
+		summarizeBy: none
+		sourceColumn: alcanza_dias
+
+	partition Insumos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\insumos.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"mes", type text}, {"insumo", type text}, {"medida", type text}, {"consumido", type number}, {"queda_hoy", type number}, {"alcanza_dias", type number}}, "en-US")
+				in
+				    Tipos

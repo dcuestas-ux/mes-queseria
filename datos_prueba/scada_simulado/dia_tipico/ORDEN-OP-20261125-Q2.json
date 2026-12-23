@@ -1,0 +1,42 @@
+{
+ "tipo": "registro_orden",
+ "version": 1,
+ "id": "OP-20261125-Q2",
+ "estado": "COMPLETADA",
+ "origen": "P3-SCADA",
+ "linea": "E16",
+ "producto": "Q2 doble crema 500 g",
+ "receta": "RM-Q2-v1",
+ "tina": "TQ-302",
+ "meta_piezas": 819,
+ "piezas_por_lote": 819,
+ "producido": 791,
+ "procesadas": 823,
+ "excedente": 4,
+ "rechazadas": 32,
+ "producido_turno": 791,
+ "rechazadas_turno": 32,
+ "cumplimiento": 1.0049,
+ "rendimiento_buenas": 0.9611,
+ "recibida": "2026-11-25T15:25:13.000Z",
+ "inicio_real": "2026-11-25T17:43:45.200Z",
+ "cumplida": "2026-11-25T19:39:25.400Z",
+ "cierre": "2026-11-25T19:39:55.400Z",
+ "duracion_s": 6940,
+ "duracion_hasta_cierre_s": 6970,
+ "ventana_programada_s": 27000,
+ "a_tiempo": true,
+ "ritmo_piezas_h": 410.3,
+ "ciclo_medio_s": 8.43,
+ "lotes": [
+  {
+   "id": "B-Q2-0112",
+   "piezas": 819,
+   "buenas": 787,
+   "rechazadas": 32,
+   "inicio": "2026-11-25T17:43:45.200Z",
+   "fin": "2026-11-25T19:39:25.400Z",
+   "duracion_s": 6940
+  }
+ ]
+}

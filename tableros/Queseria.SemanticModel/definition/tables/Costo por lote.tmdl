@@ -1,0 +1,89 @@
+table 'Costo por lote'
+	lineageTag: b8f638f6-d2eb-4e8a-a65a-dcbfd6f124fb
+
+	measure 'Costo por kilo' = DIVIDE(CALCULATE(SUM('Costo por lote'[Costo estimado]), NOT ISBLANK('Costo por lote'[Costo estimado])), CALCULATE(SUM('Costo por lote'[Queso (kg)]), NOT ISBLANK('Costo por lote'[Costo estimado])))
+		formatString: \$ #,0
+		lineageTag: 18fd98bb-c6b7-4baf-af49-07c8537a4c94
+
+	column Lote
+		dataType: string
+		lineageTag: bed95098-889a-4fb4-a302-b6ac8fdd13da
+		summarizeBy: none
+		sourceColumn: lote
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: a3aa0c38-d739-4122-ac09-d08c2740f9f0
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Abierto
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: b922bec6-f1ec-48f3-aab4-20b0f379b160
+		summarizeBy: none
+		sourceColumn: dia
+
+	column Producto
+		dataType: string
+		lineageTag: 216946d5-f719-4280-ab84-484508daabc4
+		summarizeBy: none
+		sourceColumn: producto
+
+	column Nombre
+		dataType: string
+		lineageTag: 22a9b0c3-1ac0-46d6-a4fd-12437e671dff
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column Litros
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 7da5b291-d16e-4aa5-accb-1414a4e0d7c2
+		summarizeBy: none
+		sourceColumn: litros
+
+	column 'Queso (kg)'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: c46e20e3-7376-4d41-a5cf-8f91c78366be
+		summarizeBy: none
+		sourceColumn: kg_queso
+
+	column 'Costo estimado'
+		dataType: double
+		formatString: \$ #,0
+		lineageTag: d7dfa18d-97d5-48b4-ad17-63671a37aaaf
+		summarizeBy: none
+		sourceColumn: costo
+
+	column 'Costo por kg del lote'
+		dataType: double
+		formatString: \$ #,0
+		lineageTag: 2e3a510a-0e11-4028-a9fa-e2c81975a81f
+		summarizeBy: none
+		sourceColumn: costo_por_kg
+
+	column 'Costo por kg con el estándar'
+		dataType: double
+		formatString: \$ #,0
+		lineageTag: 3bbfe264-8f0f-4e29-aa72-ed73ad742603
+		summarizeBy: none
+		sourceColumn: costo_por_kg_estandar
+
+	column Origen
+		dataType: string
+		lineageTag: 6e577196-06e3-4d26-a73a-232e2ca9fa3c
+		summarizeBy: none
+		sourceColumn: origen
+
+	partition 'Costo por lote' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\costo_lotes.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"lote", type text}, {"mes", type text}, {"dia", type date}, {"producto", type text}, {"nombre", type text}, {"litros", type number}, {"kg_queso", type number}, {"costo", type number}, {"costo_por_kg", type number}, {"costo_por_kg_estandar", type number}, {"origen", type text}}, "en-US")
+				in
+				    Tipos

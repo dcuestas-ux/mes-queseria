@@ -1,0 +1,54 @@
+table 'Fallas por equipo'
+	lineageTag: 66d73f0f-c1a2-49bc-a5a8-f56d285027ca
+
+	measure 'Paros por falla' = SUM('Fallas por equipo'[Paros])
+		formatString: #,0
+		lineageTag: 4099937f-bc9a-43ef-ab55-abede1e17ddb
+
+	measure 'Horas en falla' = DIVIDE(SUM('Fallas por equipo'[Segundos]), 3600)
+		formatString: #,0.0
+		lineageTag: 162a1f70-c59f-45c7-aa86-feb9b1a3df2a
+
+	column 'Día'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 7414f038-44a6-49b5-a3a8-66e4163a2f71
+		summarizeBy: none
+		sourceColumn: dia
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: e887269d-73a5-492f-a56e-483dd191f38d
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Equipo
+		dataType: string
+		lineageTag: 2ab1c744-3b08-4399-af25-8a69a07f70b8
+		summarizeBy: none
+		sourceColumn: equipo
+
+	column Paros
+		dataType: int64
+		formatString: #,0
+		lineageTag: 29e56d0d-ae46-4fc3-a310-334ec521e46e
+		summarizeBy: none
+		sourceColumn: paros
+
+	column Segundos
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 2b7b7339-5899-41b7-a7a0-78fb9d829fe8
+		summarizeBy: none
+		sourceColumn: segundos
+
+	partition 'Fallas por equipo' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\paros_equipos.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"dia", type date}, {"mes", type text}, {"equipo", type text}, {"paros", Int64.Type}, {"segundos", type number}}, "en-US")
+				in
+				    Tipos

@@ -1,0 +1,1192 @@
+% Manual operativo del MES de la quesería · Lácteos Fúquene S.A.S.
+% Se compila con Tectonic, el mismo compilador del manual del SCADA:
+%   tectonic -X compile Manual_operativo_MES.tex
+% También con pdfLaTeX o XeLaTeX (dos pasadas para el índice).
+% Las capturas 01 a 12 se toman con «node tools/capturar_manual.js» sobre una demostración; las 13 a 15, del caso de un
+% pedido perdido en una demostración con un broker temporal. Si falta alguna, queda un recuadro que lo dice.
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{iftex}
+% la misma letra sin remates que el manual del SCADA, con cualquiera de los dos compiladores
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{tgheros}
+\else
+  \usepackage{fontspec}
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\spanishplainpercent
+\usepackage[a4paper,left=20mm,right=18mm,top=22mm,bottom=20mm,headheight=26pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array,tabularx,longtable,booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{caption}
+% los nombres de archivos y las órdenes llevan espacios: que se vean
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{marino}{HTML}{0D305A}
+\definecolor{gris}{HTML}{4A5C72}
+\definecolor{linea}{HTML}{C9CED6}
+\definecolor{fondo}{HTML}{F2F4F7}
+
+\urlstyle{tt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=1.4em,after=\vspace{4pt}}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{8pt}
+
+\titleformat{\section}{\Large\bfseries\color{marino}}{\thesection}{0.7em}{}[{\color{linea}\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries\color{marino}}{\thesubsection}{0.6em}{}
+
+% un título no se queda solo al final de la hoja
+\newcommand{\saltosi}[1]{\par\vskip0pt plus #1\baselineskip\penalty-250\vskip0pt plus -#1\baselineskip}
+\newcommand{\sectionbreak}{\saltosi{9}}
+\newcommand{\subsectionbreak}{\saltosi{5}}
+% en el índice, aire entre el número y el título
+\makeatletter
+\let\numeroviejo\numberline
+\renewcommand{\numberline}[1]{\numeroviejo{#1}\hspace{0.5em}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Lácteos Fúquene S.A.S. · MES de la quesería}
+\fancyhead[R]{\small\color{gris}MES-MO-001 · Rev. 00}
+\fancyfoot[L]{\small\color{gris}Manual operativo · borrador para revisión}
+\fancyfoot[R]{\small\color{gris}Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\small\color{gris}Página \thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newcommand{\fle}{\textrightarrow}
+\newcommand{\casilla}{\fbox{\rule{0pt}{1.3ex}\hspace{1.3ex}}}
+% texto de la pantalla (botones, páginas) y rutas, comandos o nombres técnicos
+\newcommand{\bt}[1]{\textbf{#1}}
+\newcommand{\pag}[1]{\textsf{#1}}
+% aviso con una línea al margen: una condición que hay que cumplir o algo que puede salir mal
+\newenvironment{atencion}[1]{\par\medskip\noindent\begin{tabular}{@{}!{\color{marino}\vrule width 2.5pt}p{0.95\linewidth}@{}}\textbf{#1.} }{\end{tabular}\par\medskip}
+% captura de pantalla: si el archivo no está, se dice en su lugar
+\newcommand{\captura}[2]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{capturas/#1.png}{\fbox{\includegraphics[width=0.96\linewidth,height=0.52\textheight,keepaspectratio]{capturas/#1.png}}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.2cm}\color{gris}Captura no incluida: \texttt{\detokenize{#1.png}}\vspace{1.2cm}}}}
+  \caption{#2}\end{figure}}
+
+\begin{document}
+
+% ───────────────────────── Portada ─────────────────────────
+\begin{titlepage}
+\color{marino}
+{\large\bfseries LÁCTEOS FÚQUENE S.A.S.}\\[2pt]
+{\color{gris}Quesería · Gestión de la operación}\\[3.6cm]
+{\Huge\bfseries Manual operativo}\\[10pt]
+{\LARGE Sistema de ejecución de la manufactura (MES)}\\[6pt]
+{\large Quesos campesino, doble crema y mozzarella}\\[2.4cm]
+{\color{black}
+\begin{tabular}{@{}ll}
+Código & MES-MO-001\\
+Revisión & 00 (borrador para revisión)\\
+Fecha & 28 de noviembre de 2026\\
+Versión del sistema & Base de datos 23 · Node-RED 5.0.0 · PostgreSQL 17\\
+\end{tabular}}
+
+\vfill
+{\color{black}
+\begin{tabularx}{\linewidth}{@{}|>{\raggedright\arraybackslash}X|X|X|@{}}
+\hline
+\bfseries Elaboró & \bfseries Revisó & \bfseries Aprobó\\
+\hline
+\vspace{1.6cm} & & \\
+\hline
+Nombre y fecha & Nombre y fecha & Nombre y fecha\\
+\hline
+\end{tabularx}}
+
+\medskip
+{\small\color{gris}Todos los informes y datos usados para construir y probar el sistema son \textbf{simulados}: no son datos de planta. Ninguna cifra de este manual describe la operación real.}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ═════════════════════════ 1 ═════════════════════════
+\section{Antes de usar este manual}
+
+\subsection{Para qué es y para quién}
+Este manual explica cómo se usa el MES de la quesería en el trabajo diario, qué decide cada cargo, qué hace el sistema por su cuenta, qué no hace y cómo actuar cuando algo falla. Va dirigido al jefe de quesería, a operación, a Calidad, a mantenimiento, a costos, a gerencia y a quien instale o mantenga el sistema.
+
+Cada sección principal se puede leer sola. La sección~\ref{cap:rutina} resume la rutina de cada cargo y la sección~\ref{cap:fallas} dice qué hacer ante cada falla conocida.
+
+\subsection{Hasta dónde está probado}
+\label{sec:probado}
+\begin{atencion}{Léalo antes de operar}
+El MES se ha probado con registros \textbf{simulados}, bases de datos temporales, un broker MQTT temporal y las funciones del SCADA ejecutadas aparte. Contra el SCADA real solo se ha comprobado (26 de noviembre) que \textbf{llegan las órdenes y los paros}. No se ha probado con los equipos de la inspección y el robot (en este manual, \textbf{P1} y \textbf{P2}), ni con un ERP, ni con varias personas usándolo a la vez en la planta. Antes de usarlo para decidir sobre producto real hay que validarlo.
+\end{atencion}
+
+Además:
+\begin{itemize}
+\item Varias reglas y valores de arranque los propuso el equipo de desarrollo y \textbf{falta que Calidad y las áreas los confirmen}. Están marcados en el anexo~\ref{anx:limites}.
+\item El sistema se diseñó sin el texto de las normas ISA. Después se compararon con él ISA-95 (solo la parte 1, edición 2000), ISA-88.01 (1995) y partes de ISA-18.2 (2009), que son ediciones anteriores; lo que falta está en \texttt{Revision\_ISA\_2026-11-28.md}. \textbf{No se afirma que el sistema las cumpla.}
+\item La lectura de las reglas legales de peso que hace el MES \textbf{no es un concepto jurídico}.
+\item El reproceso no está validado para ninguno de los tres quesos.
+\end{itemize}
+
+\subsection{Seguridad de las personas}
+\begin{atencion}{El MES no protege a nadie}
+El MES no reemplaza el paro de emergencia ni ninguna función de seguridad de la celda. Una \emph{solicitud de paro} desde el MES solo le aparece al operador en el SCADA, que la acepta o la rechaza. Ante un riesgo para las personas se usa el \textbf{paro de emergencia de la celda}.
+\end{atencion}
+
+\subsection{Cómo se escribe en este manual}
+\begin{itemize}
+\item \bt{Texto en negrita}: un botón o un texto tal como aparece en la pantalla.
+\item \pag{Sección \fle{} Página}: dónde está algo en el menú. Por ejemplo, \pag{Producción \fle{} Órdenes y paros}.
+\item \texttt{Texto así}: nombres de archivos, comandos, variables o tópicos.
+\end{itemize}
+
+% ═════════════════════════ 2 ═════════════════════════
+\section{Qué es el MES y qué no es}
+
+\subsection{Los tres niveles}
+El SCADA, el MES y el ERP son programas con tareas distintas.
+
+\begin{tabularx}{\linewidth}{@{}p{2.2cm}X X@{}}
+\toprule
+\bfseries Sistema & \bfseries Qué hace & \bfseries Ejemplo\\
+\midrule
+SCADA & Supervisa la línea de empaque en el momento: estados de los equipos, alarmas, órdenes en curso, peso, informe de cada turno. & La banda se detuvo; la orden va en el 60\,\%.\\
+MES & Organiza la operación de toda la quesería: qué lote existe, de qué salió, si Calidad lo liberó, por qué tardó, qué se aprobó y qué se despachó. & El lote está retenido por una prueba del detector que no pasó.\\
+ERP & Gestiona el negocio: compras, ventas, contabilidad. \textbf{Todavía no existe}; el MES le deja archivos listos. & Cuánto comprar de cuajo.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Qué cubre}
+\begin{itemize}
+\item De la leche que llega al despacho, para campesino (Q1), doble crema (Q2) y mozzarella (Q3).
+\item Calidad: estados de cada lote, retenciones automáticas, decisiones y destino de lo rechazado.
+\item Producción: recetas, leche, insumos, limpieza de equipos, lotes de tina y sus pasos, silos y cámaras.
+\item Trazabilidad hacia atrás y hacia adelante, despacho y correcciones sin borrar nada.
+\item El tramo de empaque (termoformadora y robot, E16): informes de turno, tiempos, órdenes y paros hacia el SCADA.
+\item El mes para el negocio: informe en PDF, cierre del mes, archivos para el ERP (CSV, JSON y B2MML), costo estimado por lote, fichas de indicadores y tableros de Power BI.
+\end{itemize}
+
+\subsection{Qué no hace}
+\begin{itemize}
+\item No arranca ni detiene equipos. Las órdenes y paros que envía los aplica o rechaza el SCADA y su operador.
+\item No libera producto por su cuenta: solo \textbf{retiene}. Liberar, conceder o destruir es de Calidad.
+\item No hace compras, ventas, inventario contable ni contabilidad. El costo por lote es una \textbf{estimación de gestión}.
+\item No hace el plan de muestreo, no pide muestras de laboratorio, no arma la secuencia del día ni muestra vistas por semana (sección~\ref{cap:falta}).
+\end{itemize}
+
+% ═════════════════════════ 3 ═════════════════════════
+\section{Cargos y permisos}
+
+Cada persona entra con su propio usuario. El cargo lo dice la base de datos, no la pantalla. Las reglas se comprueban en el servidor y las más delicadas también en la base de datos.
+
+\begin{tabularx}{\linewidth}{@{}lp{3.6cm}X@{}}
+\toprule
+\bfseries Código & \bfseries Cargo & \bfseries En pocas palabras\\
+\midrule
+JQ & Jefe de quesería & Envía órdenes y paros, aprueba turnos, cierra el mes, anota producción.\\
+OP & Operación & Recibe leche, anota la producción, limpieza, temperaturas y despachos.\\
+CA & Calidad & Aprueba recetas, decide sobre cada lote y su destino, registra pruebas que pasan.\\
+MT & Mantenimiento & Anota temperaturas y causas de paro, y acciones de la reunión.\\
+CO & Costos & Ve la plata y registra precios nuevos.\\
+GE & Gerencia & Ve la plata y puede cerrar el mes.\\
+VP & Ventas y planeación & Despacha, guarda lotes en cámara y pasa hojas de papel.\\
+\bottomrule
+\end{tabularx}
+
+En la base de pruebas hay cinco usuarios inventados (\path{jq.prueba}, \path{op.prueba}, \path{ca.prueba}, \path{mt.prueba}, \path{co.prueba}). No hay usuarios de prueba para GE ni VP.
+
+\subsection{Quién puede hacer qué}
+\begin{longtable}{@{}p{9.4cm}p{5.2cm}@{}}
+\toprule
+\bfseries Acción & \bfseries Quién\\
+\midrule
+\endhead
+Retener un lote o una partida & Cualquiera que haya entrado\\
+Liberar, liberar con concesión, enviar a reproceso, otro destino, destruir & Solo CA\\
+Registrar el destino de piezas rechazadas & Solo CA\\
+Aprobar una receta & CA\\
+Anotar que una prueba del detector o del expulsor \emph{pasó} & Solo CA\\
+Anotar que una prueba \emph{no pasó} & Cualquiera\\
+Recibir leche o insumos & OP, JQ, CA\\
+Anotar la producción (lotes de tina y pasos) & OP, JQ\\
+Anotar limpiezas (CIP) & OP, JQ, CA\\
+Anotar temperaturas de silos y cámaras & OP, JQ, CA, MT\\
+Guardar o mover lotes en cámaras & OP, JQ, VP\\
+Despachar & OP, JQ, VP\\
+Anotar una devolución & OP, JQ, VP, CA\\
+Anotar la causa de un paro & JQ, OP, MT\\
+Explicar por qué un lote tardó & JQ, OP, MT, CA\\
+Anotar o cerrar acciones de la reunión & JQ, CA, MT\\
+Aprobar un turno & JQ\\
+Encender el envío al SCADA, enviar órdenes y paros, cargar el programa del ERP & JQ\\
+Pedir que paren la línea (solicitud) & JQ, CA\\
+Cerrar o volver a enviar un pedido que el SCADA perdió & JQ\\
+Cerrar el mes & JQ, GE\\
+Ver cifras en pesos (peso y plata, costos, pérdidas del mes, valor recuperado, informe cerrado, tableros) & CA, CO, JQ, GE\\
+Registrar un precio nuevo & CO\\
+Pasar hojas de papel & OP, JQ, CA, MT, VP\\
+\bottomrule
+\end{longtable}
+
+Las correcciones de datos dependen del dato: los controles de la leche, la pasteurización, el vencimiento y de qué está hecho un lote solo los corrige Calidad (sección~\ref{sec:corregir}).
+
+% ═════════════════════════ 4 ═════════════════════════
+\section{Instalar, arrancar y apagar}
+
+\subsection{Qué se necesita}
+\begin{itemize}
+\item Un computador con Windows. Hoy el MES solo se puede abrir \textbf{en el mismo computador} donde corre (\path{127.0.0.1}).
+\item Node.js y Node-RED 5.0.0 (el mismo que usa el SCADA).
+\item PostgreSQL 17, instalado como servicio.
+\item Para generar documentos PDF, Microsoft Edge o Google Chrome.
+\item Para la conexión con el SCADA, el broker Mosquitto del SCADA en el puerto 1883.
+\item La carpeta del proyecto \path{MES_Queseria}.
+\end{itemize}
+
+\subsection{Instalar las librerías (una vez)}
+En la carpeta del proyecto y en la carpeta \path{node-red}, ejecutar:
+\begin{center}\path{npm ci --ignore-scripts}\end{center}
+Instala las versiones fijadas en cada \path{package-lock.json}: \path{pg} 8.23.1 y \path{nodemailer} 10.6.1 en la raíz y el panel \path{@flowfuse/node-red-dashboard} 1.30.2 en \path{node-red}.
+
+\subsection{Crear o actualizar la base}
+\label{sec:crearbase}
+Doble clic en \path{Crear la base del MES.cmd}. Pide la clave del usuario \path{postgres}: se escribe en esa ventana, no se ve y no se guarda. Crea:
+\begin{itemize}
+\item \path{mes_pruebas}, con los usuarios de prueba;
+\item \path{mes}, la base real, que \textbf{rechaza datos simulados};
+\item el usuario \path{mes_app}, que usa el MES. Su clave queda en \path{config/mes.local.json}.
+\end{itemize}
+No borra nada y se puede repetir. Cada vez que el MES cambie de versión, se corre de nuevo: aplica las actualizaciones que falten. Si el MES dice que la base está en una versión anterior, ese es el paso.
+
+\begin{atencion}{La base real todavía no se usa}
+\path{Iniciar MES.cmd} abre la base de \textbf{pruebas}. La base \path{mes} queda preparada, pero hoy no hay pantalla para crear sus usuarios ni un arranque para operar con ella. Pasar a producción es un trabajo pendiente.
+\end{atencion}
+
+\subsection{Contraseñas de los usuarios de prueba}
+La primera vez que se abre el MES se pide escoger \textbf{una} contraseña para los usuarios de prueba (mínimo 8 caracteres). Para cambiarla, \path{Usuarios del MES.cmd}. El MES no guarda la contraseña, solo su resumen, en \path{config/usuarios.local.json}. No use una contraseña que tenga en otro sitio.
+
+\subsection{Abrir y cerrar}
+\begin{enumerate}
+\item Doble clic en \path{Iniciar MES.cmd}. Se abre una ventana negra y el navegador en \path{http://127.0.0.1:1882/dashboard/calidad}.
+\item \textbf{Deje la ventana negra abierta} mientras use el MES.
+\item Para apagarlo, cierre la ventana negra. Cerrar el navegador \textbf{no} apaga el MES.
+\end{enumerate}
+Si ya había un MES abierto con el código de antes, \path{Iniciar MES.cmd} lo avisa y pregunta si lo cierra. Con \bt{S} lo cierra y abre el nuevo. Antes de responder, comprueba que la base esté al día: si no, no cierra nada.
+
+\subsection{Actualizar el MES}
+\begin{enumerate}
+\item Cierre el MES.
+\item Haga una copia de las bases (sección~\ref{cap:copia}).
+\item Actualice los archivos del proyecto.
+\item Corra \path{Crear la base del MES.cmd}.
+\item Abra con \path{Iniciar MES.cmd}.
+\end{enumerate}
+
+\subsection{Comprobar que está sano}
+\path{Probar el MES.cmd} corre las pruebas automáticas sobre bases temporales y vuelve a importar los registros simulados en memoria. No toca el SCADA ni su base.
+
+% ═════════════════════════ 5 ═════════════════════════
+\section{La pantalla y la sesión}
+
+\subsection{Entrar}
+Escriba su usuario y contraseña. Tras \textbf{5 intentos} fallidos, el MES bloquea los ingresos de ese usuario durante 60 segundos. La sesión se cierra sola tras \textbf{30 minutos sin actividad}; que la pantalla se refresque sola no cuenta como actividad. Para salir antes, \bt{Salir}.
+
+\captura{01-entrar}{Pantalla de ingreso.}
+
+\subsection{Las partes de la pantalla}
+\begin{itemize}
+\item \textbf{Barra superior:} las secciones \pag{Hoy}, \pag{Calidad}, \pag{Producción}, \pag{Trazabilidad} e \pag{Informes}; el contador \bt{Lotes por decidir} (retenidos y pendientes), que lleva a los lotes; su cargo, su nombre y \bt{Salir}.
+\item \textbf{Segunda barra:} las páginas de la sección; el estado de la conexión con el SCADA (al tocarlo se abre \pag{Conexión con el SCADA}); y, en la base de pruebas, el letrero \bt{BASE DE PRUEBAS · DATOS SIMULADOS}.
+\item \textbf{Avisos de resultado:} abajo, fijos en la ventana, dicen si lo que hizo se guardó o por qué no. Un «no» siempre explica el motivo.
+\end{itemize}
+
+\begin{tabularx}{\linewidth}{@{}p{5cm}X@{}}
+\toprule
+\bfseries Indicador del SCADA & \bfseries Qué significa\\
+\midrule
+\bt{SCADA conectado} & Hay broker y el SCADA dijo que está encendido.\\
+\bt{SCADA apagado} & Hay broker y el SCADA dijo que se desconectó.\\
+\bt{Broker conectado, SCADA sin señal} & Hay broker, pero el SCADA no ha dicho si está encendido.\\
+\bt{Conectando con el broker…} & El MES intenta conectarse.\\
+\bt{Sin broker} & No hay conexión; el MES la reintenta solo.\\
+\bt{Envío al SCADA ENCENDIDO} & En todas las páginas mientras el envío esté encendido.\\
+\bt{… otro MES visto} & Llegó un mensaje que solo manda un MES y este no lo envió (puede ser el MES simulado del SCADA).\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Fechas, horas y cifras}
+Las horas son las de la planta (Colombia). Donde un formulario pide la hora de algo, \textbf{déjela vacía si es de ahora} (salvo en las pruebas del detector y del expulsor, donde es obligatoria). El MES \textbf{rechaza una hora que todavía no ha llegado} en todo lo que se anota; solo lo que se programa (órdenes y paros) va en el futuro. Un dato que no se sabe aparece como \bt{sin dato} o \bt{no disponible}: el MES \textbf{nunca lo cuenta como cero}.
+
+\subsection{Nada se borra}
+Las decisiones, las anotaciones, los informes y los precios quedan en la historia. La base no permite modificarlos ni borrarlos. Un error se arregla con una \textbf{corrección}, una \textbf{nueva decisión} o una \textbf{nueva revisión}, que dicen quién, cuándo y por qué.
+
+% ═════════════════════════ 6 ═════════════════════════
+\section{Rutina de trabajo}
+\label{cap:rutina}
+
+\subsection{Al empezar el turno (reunión de arranque)}
+\begin{enumerate}
+\item Abra \pag{Hoy} y revise el OEE del día y del último turno, las piezas frente a lo posible, el rechazo y los retenidos.
+\item Lea \bt{Pendientes, con responsable}: cada uno dice quién responde y lleva a la página donde se resuelve.
+\item Revise las \bt{Tres primeras causas de paro} y los \bt{Lotes fuera de banda}.
+\item De cada causa repetida, anote una \bt{acción} con responsable y fecha. Cierre las que se hayan cumplido.
+\end{enumerate}
+
+\subsection{Operación (OP)}
+\begin{enumerate}
+\item Recibir la leche con sus controles y los insumos que lleguen.
+\item Anotar la limpieza de la tina \textbf{antes} de terminar \bt{Verificar la tina}.
+\item Abrir el lote de tina con los insumos usados y la pasteurización.
+\item Empezar y terminar cada paso con las medidas que pida; anotar queso y suero tras el corte.
+\item Unir el lote de tina con el lote empacado que contó el SCADA (o anotar el empaque en E17 si es mozzarella). \textbf{Sin esa unión Calidad no puede liberar el lote.}
+\item Anotar temperaturas de silos y cámaras y guardar los lotes en cámara.
+\item Anotar las causas de los paros largos.
+\item Despachar solo lo liberado, empezando por lo que vence primero.
+\end{enumerate}
+
+\subsection{Calidad (CA)}
+\begin{enumerate}
+\item Anotar las pruebas del detector de metales y del expulsor \textbf{al empezar cada turno y después de cada ajuste}, con su hora real. Sin ellas no se puede liberar lo que se produzca (sección~\ref{sec:pruebas}).
+\item Revisar \bt{Lotes por decidir}. Leer en cada ficha \bt{Por qué retuvo el MES} y \bt{Qué pasó en los turnos de este lote} antes de decidir.
+\item Liberar, conceder, retener o destruir con su motivo. Registrar el destino de las piezas rechazadas.
+\item Aprobar las recetas nuevas después de revisar sus pasos y rangos.
+\item Revisar cada día las pasteurizaciones y las liberaciones. \textbf{El MES no guarda constancia de esta revisión}: déjela escrita aparte.
+\end{enumerate}
+
+\subsection{Jefe de quesería (JQ)}
+\begin{enumerate}
+\item Si hay órdenes para el empaque, encender el envío, enviarlas y seguir su estado.
+\item Programar los paros conocidos (lavado, cambio, mantenimiento, descansos).
+\item Aprobar cada turno cuando llegue su informe, con las causas de los paros largos anotadas.
+\item Si el SCADA se reinició, revisar los pedidos abiertos (sección~\ref{sec:perdidos}).
+\end{enumerate}
+
+\subsection{Cada día, al terminar}
+Haga la copia de las bases: doble clic en \path{Copiar el MES.cmd} y compruebe que diga \bt{La copia sirve}. Es una tarea manual: el MES no la hace solo.
+
+\subsection{Cada semana}
+Pase una copia a una memoria o a otro disco.
+
+\subsection{Cada mes (JQ o GE)}
+\begin{enumerate}
+\item Revisar que no queden turnos sin aprobar, lotes sin decidir ni paros sin causa.
+\item Abrir \pag{Informes \fle{} Informe del mes}, revisar y \textbf{cerrar el mes}.
+\item Guardar el PDF cerrado y los archivos para el ERP, y firmarlo.
+\item Preparar los datos de Power BI si se usan los tableros.
+\end{enumerate}
+
+% ═════════════════════════ 7 ═════════════════════════
+\section{Hoy: la reunión diaria}
+
+\pag{Hoy} es la hoja de la reunión. Se puede ver otro día en \bt{Ver otro día}.
+
+\captura{02-hoy}{La página «Hoy» con datos simulados.}
+
+\subsection{Cómo se calcula el día}
+Se \textbf{suman} las piezas y los tiempos de los turnos del día; no se promedian porcentajes. Un turno cuenta en el día en que \textbf{empezó}. Si a un turno le faltan tiempos, sus piezas cuentan pero no entran en el OEE, y la pantalla lo dice. Lo retenido y lo pendiente es lo de \textbf{ahora}.
+
+Un mismo paro de la línea llega como un paro de la banda y otro del robot a la misma hora: en las causas de paro ese tiempo se cuenta una sola vez.
+
+\subsection{Pendientes}
+Cada pendiente dice qué falta y quién responde. Cuando son muchos lotes o turnos, se dice cuántos son y tres ejemplos; la lista completa está en la página a la que lleva.
+
+\subsection{Acciones de la reunión}
+\begin{enumerate}
+\item Escriba \bt{Qué hay que hacer}, escoja \bt{Quién responde} y \bt{Para cuándo}, y toque \bt{Anotar acción} (JQ, CA o MT).
+\item Para cerrarla: \bt{Marcar hecha}, o \bt{Descartar…} escribiendo por qué.
+\item Las acciones abiertas siguen a la vista hasta que se cierren; si pasó la fecha, se marcan \bt{Vencida}.
+\end{enumerate}
+
+% ═════════════════════════ 8 ═════════════════════════
+\section{Calidad}
+
+\subsection{Estados de un lote}
+\begin{tabularx}{\linewidth}{@{}p{4cm}X c@{}}
+\toprule
+\bfseries Estado & \bfseries Qué quiere decir & \bfseries ¿Despacha?\\
+\midrule
+Pendiente de calidad & Terminó de producirse y nadie ha decidido. & No\\
+Liberado & Calidad lo aprobó. & Sí*\\
+Liberado con concesión & Calidad lo acepta con una desviación. & Sí*\\
+Retenido & Bloqueado, por el MES o por una persona. & No\\
+A reproceso & Vuelve al proceso. & No\\
+Otro destino & Sale por otro canal o uso. & No\\
+Destruido & Definitivo: no admite más decisiones. & No\\
+\bottomrule
+\end{tabularx}
+{\small *Además debe tener fecha de vencimiento vigente y no tener otro impedimento. La pantalla dice cuál.}
+
+\subsection{Quién puede decidir}
+Cualquiera que haya entrado puede \bt{Retener}: es seguro y reversible. Todo lo demás es solo de Calidad. El MES, por su cuenta, solo deja un lote \bt{Pendiente} o lo \bt{Retiene}; nunca libera. \textbf{Una retención automática no se levanta sola} ni al corregir datos: la levanta Calidad con su motivo.
+
+\subsection{Decidir sobre un lote}
+\label{sec:decidir}
+\begin{enumerate}
+\item Abra \pag{Calidad \fle{} Lotes}. Filtre por \bt{Pendientes} o \bt{Retenidos}. Los más recientes salen primero.
+\item Toque el lote. A la derecha está su ficha: si se puede despachar, datos del lote, \bt{Por qué retuvo el MES}, datos pasados de papel y \bt{Qué pasó en los turnos de este lote}. Estos avisos son \textbf{de todo el turno}: no se sabe cuáles corresponden solo a ese lote.
+\item Escriba el \bt{Motivo} (al menos 5 letras).
+\item Toque la decisión. \bt{Destruir…} pide confirmar con \bt{Sí, destruir}.
+\item Si el lote cambió mientras lo veía, el MES no guarda y pide revisar: lea la historia, toque \bt{Ya lo revisé} y decida de nuevo.
+\end{enumerate}
+
+\textbf{Lote sin tina.} Un lote empacado \textbf{no se puede liberar ni conceder si no se sabe de qué tina salió}, porque sin ese dato no se sabe qué leche e insumos tiene. La ficha lo avisa. Se une en \pag{Producción \fle{} Leche y tina}, en el lote de tina, con el botón \bt{Unir}; la mozzarella nace unida al anotar su empaque en E17. Retener, enviar a reproceso, dar otro destino y destruir se pueden sin la unión. Lo que se hubiera liberado antes de esta regla tampoco se despacha hasta unirlo. Si Calidad quita la unión, un lote liberado vuelve a quedar retenido.
+
+\textbf{Lote sin pruebas del detector.} Tampoco se libera ni se concede un lote de campesino o doble crema sin una prueba buena del detector y otra del expulsor que lo cubran (sección~\ref{sec:pruebas}). La ficha dice cuál falta.
+
+\captura{03-lotes}{Lista de lotes y ficha del lote escogido.}
+
+\subsection{Destino de las piezas rechazadas}
+Solo Calidad, en la ficha del lote: escoja \bt{Causa} y \bt{Destino}, escriba \bt{Piezas} o \bt{Kilos}, el \bt{Valor recuperado} si se sabe (si no, déjelo vacío) y el \bt{Motivo}.
+
+\begin{tabularx}{\linewidth}{@{}p{4.2cm}X@{}}
+\toprule
+\bfseries Causa & \bfseries Destinos permitidos\\
+\midrule
+Metal detectado & Destrucción\\
+Bajo peso & Reproceso, otro canal con su peso real o destrucción\\
+Falla de pasteurización & Liberación con evidencia o destrucción\\
+Fuera de especificación & Concesión, reproceso, otro canal o destrucción\\
+Devuelto por un cliente & Destrucción o destino que no sea alimento\\
+Vencido & Destrucción o destino que no sea alimento\\
+\bottomrule
+\end{tabularx}
+
+\begin{atencion}{Reglas que no se pueden saltar}
+Con el equipo actual hay un solo actuador: lo rechazado por bajo peso sale revuelto con lo que tuvo metal, así que \textbf{hoy solo se puede destruir}. Si un lote está retenido, destruido, devuelto o vencido, nada suyo puede volver a ser alimento. La base de datos lo impide aunque la pantalla falle.
+\end{atencion}
+
+El valor recuperado solo lo ven CA, CO, JQ y GE.
+
+\subsection{Pruebas del detector de metales y del expulsor}
+\label{sec:pruebas}
+En \pag{Calidad \fle{} Pruebas del detector}:
+\begin{enumerate}
+\item Escoja \bt{Qué se probó} (detector o expulsor), el \bt{Resultado}, \textbf{cuándo se hizo} (obligatorio) y una nota (obligatoria si no pasó). Escriba la hora real de la prueba, no la de cuando la anota.
+\item Toque \bt{Anotar prueba}. Si es \bt{No pasó}, confirme con \bt{Sí, no pasó}.
+\end{enumerate}
+El expulsor \textbf{pasa} solo cuando la pieza de prueba llega al depósito de rechazo, no cuando suena la alarma. Si una prueba no pasa, el MES retiene lo producido desde la última prueba buena de ese equipo (si no hay ninguna, todo lo anterior) y lo que siga hasta que otra pase. La anotación no se puede borrar.
+
+\textbf{Qué se exige para liberar y despachar} un lote de campesino o doble crema:
+\begin{itemize}
+\item La \textbf{última} prueba del detector y la última del expulsor hechas \textbf{antes de que el lote empezara} a producirse (según el SCADA) pasaron.
+\item Cada una tiene como mucho \textbf{7 horas} (un turno) cuando empieza el lote. Ese valor está \textbf{por confirmar} por Calidad.
+\item No hay una falla posterior que alcance al lote y que no se haya repetido con éxito. Una falla de hoy no bloquea un lote anterior que tuvo una prueba buena después.
+\end{itemize}
+Si una prueba se hizo y no se anotó a tiempo, anótela después con su hora real. Una prueba hecha después de empezar el lote no lo cubre. La regla también detiene el despacho de lo liberado antes de que existiera. Para el lote que no tiene pruebas que lo cubran no hay excepción en el MES: Calidad puede retenerlo, enviarlo a reproceso, darle otro destino o destruirlo, según las reglas de destino. \textbf{Lo que el MES no puede comprobar:} que la hora escrita sea verdadera, ni si hubo un ajuste entre la prueba y el lote. La mozzarella no tiene esta exigencia: falta confirmar si pasa por el detector.
+
+\subsection{Reglas de retención automática}
+\label{sec:reglas}
+El MES retiene lo que \textbf{coincide en el tiempo} con el problema, porque el SCADA no dice a qué lote pertenece cada falla. Puede retener de más; retener es reversible, despachar no. En la ficha se ve la regla y su evidencia.
+
+\begin{longtable}{@{}p{2.9cm}p{7.2cm}p{4.5cm}@{}}
+\toprule
+\bfseries Regla & \bfseries Cuándo retiene & \bfseries Qué hacer\\
+\midrule
+\endhead
+C-01-PRUEBA & Una prueba del detector o del expulsor no pasó. & Revisar el equipo y repetir la prueba; Calidad decide cada lote.\\
+C-01-CONTEO & El controlador contó un número de rechazos distinto del que informó la inspección (tolerancia 0): alguna pieza rechazada pudo seguir. Una detección que se expulsa bien \textbf{no} retiene sola. & Revisar el expulsor.\\
+C-02 & La orden pedía un peso mínimo y la línea no lo aplicó. & Calidad decide; ajustar el límite en la línea.\\
+C-04-LINEA & La línea rechazaba por debajo de un límite menor que el de la regla de peso. & Corregir el límite de la inspección.\\
+C-04-PROMEDIO & El promedio de las piezas aceptadas quedó bajo el mínimo del lote. & Revisar el dosificado.\\
+C-04-LEGAL & El turno no cumple la regla legal de peso calculada por el MES. & Calidad decide con la ficha.\\
+Recepción & La leche no cumple los controles al recibirla. & No usarla; decidir su destino.\\
+Pasteurización (C-08) & Temperatura o tiempo bajo el mínimo al abrir el lote. & Calidad decide.\\
+Silo & Silo sobre la temperatura máxima o leche con más de 24 h en silo. & Calidad decide.\\
+Cámara & Temperatura de cámara fuera de rango: retiene los lotes que estaban dentro, también los ya liberados. & Revisar la cámara; Calidad decide.\\
+Paso de receta & Una condición del paso quedó fuera de rango (pH, elasticidad u otra). & Calidad decide.\\
+Corrección & Un dato corregido deja de cumplir. & Calidad decide.\\
+\bottomrule
+\end{longtable}
+
+Un motivo ya anotado no vuelve a retener un lote que Calidad liberó. Los turnos de ensayo no retienen ni cuentan.
+
+\subsection{Peso y plata}
+\pag{Calidad \fle{} Peso y plata} (solo CA, CO, JQ y GE). La tabla \bt{Peso por turno} sale del histograma del informe: el SCADA no manda el peso de cada pieza ni por lote, así que el promedio de las aceptadas y el queso regalado se muestran como \textbf{intervalo}. El \bt{Simulador} calcula qué pasaría con otro promedio, otra variación u otro límite. \textbf{Solo calcula}: no cambia ninguna regla ni el peso objetivo. Supone peso con distribución normal y proceso estable.
+
+\subsection{La regla de peso}
+Para campesino y doble crema: la línea rechaza bajo \textbf{495 g}; el promedio del lote debe ser de al menos \textbf{500 g}; la regla legal calculada limita las piezas bajo 485 g a 2,5\,\% y no admite piezas bajo 470 g. La mozzarella no tiene regla cargada.
+
+% ═════════════════════════ 9 ═════════════════════════
+\section{Producción: de la leche al lote empacado}
+
+\pag{Producción \fle{} Leche y tina}.
+
+\subsection{Recetas}
+Cada queso tiene una receta con sus pasos, tiempos de referencia, condiciones y dosis por cada 100 L. \textbf{Calidad debe revisarla y aprobarla} antes de abrir el primer lote: \bt{Aprobar receta de…} y confirmar. \textbf{Una receta aprobada ya no se puede cambiar}; para cambiarla hace falta otra versión, y hoy no hay pantalla para crearla. La versión 4 es la que pide las condiciones de cada paso. Los pasos se armaron con los documentos del equipo y son una propuesta: revísenlos antes de aprobar.
+
+\captura{04-leche}{Recetas, leche e insumos.}
+
+\subsection{Recibir leche}
+Llene ruta o productor, litros, temperatura, acidez, densidad, grasa, proteína, prueba de alcohol, antibióticos, adulteración, silo (si ya entra a uno) y la hora si no fue ahora. Toque \bt{Recibir leche}.
+
+\begin{tabularx}{\linewidth}{@{}Xp{6cm}@{}}
+\toprule
+\bfseries Control & \bfseries Para aceptarla\\
+\midrule
+Temperatura de llegada & 6 °C o menos\\
+Acidez (ácido láctico) & de 0,13 a 0,17\,\%\\
+Densidad & de 1,030 a 1,033\\
+Prueba de alcohol & estable\\
+Antibióticos y adulteración & negativos\\
+\bottomrule
+\end{tabularx}
+
+Si algo no cumple, la leche \textbf{se anota igual y queda retenida}, y no se anota en el silo. No la mande al silo; si ya entró de verdad, anótelo en \pag{Silos y cámaras}: ese silo quedará bloqueado.
+
+\subsection{Insumos}
+Para cada insumo que llegue (cultivos, cloruro de calcio, cuajo, crema, sal): cantidad, lote del proveedor y vencimiento, y \bt{Recibir insumo}. Un insumo vencido o retenido no se puede usar.
+
+\subsection{Limpieza de equipos (CIP)}
+En el panel \bt{Limpieza de equipos (CIP)}: equipo, hora de inicio y de fin y resultado, y \bt{Anotar limpieza}. \textbf{Sin una limpieza conforme de la tina posterior a su último uso no se puede terminar \bt{Verificar la tina}.} Una limpieza no conforme deja la tina sin poderse usar.
+
+\textbf{Tina ocupada.} Tampoco se puede terminar \bt{Verificar la tina} si otro lote la tiene. La toma el lote que termina ese paso y queda libre cuando se anota su corte (el paso que empieza por \bt{Coagular}) o si Calidad lo destruye. Se puede abrir otro lote mientras tanto: el MES lo permite y avisa. Que la tina quede libre justo al corte está \textbf{por confirmar} con la planta.
+
+ Si al anotar la limpieza de un equipo quedaban litros anotados en él, el MES avisa: revise qué pasó con esa leche. En los demás equipos la limpieza solo se muestra, porque los documentos no dicen cada cuánto lavarlos.
+
+\subsection{Abrir un lote de tina}
+\begin{enumerate}
+\item Escoja el \bt{Queso}. Si la receta no está aprobada, el MES no deja seguir.
+\item Escoja de qué silos o partidas sale la leche y cuántos litros (máximo 5000 L en la tina).
+\item Escoja la partida de cada insumo y escriba \textbf{lo que de verdad usó}. Al lado aparece lo que dice la receta para esos litros. Una diferencia de más de 10\,\% se muestra en rojo y \textbf{no retiene}.
+\item Escriba la temperatura y los segundos de pasteurización. Con menos de \textbf{72 °C} o menos de \textbf{15 s}, el lote se abre \textbf{retenido}.
+\item Opcionales: cuándo salió la leche del silo, cuándo terminó la pasteurización, grasa y proteína de la tina (sirven para el rendimiento).
+\item Toque \bt{Abrir lote}.
+\end{enumerate}
+El MES comprueba que la leche no esté retenida, que haya suficientes litros, que los insumos no estén vencidos y que las horas tengan sentido.
+
+\subsection{Pasos del lote}
+En \bt{Lotes de tina} cada lote muestra sus pasos. Toque \bt{Empezar «paso»} y, al acabar, \bt{Terminar «paso»}. Los pasos van en orden y de uno en uno. Antes de terminar un paso:
+\begin{itemize}
+\item anote las medidas que el paso pida (temperaturas, tiempos, confirmaciones);
+\item en el paso que lo pida, la \bt{crema} o la \bt{sal} usadas;
+\item en la acidificación (doble crema y mozzarella), la \bt{muestra} de pH y elasticidad. Para hilar: pH de \textbf{5,1 a 5,3} y elasticidad satisfactoria. Se pueden anotar varias muestras.
+\end{itemize}
+Si alguna condición quedó fuera, la pantalla avisa \textbf{antes} de terminar. Si termina así, el paso se anota y el lote queda \textbf{retenido}. Si todavía no cumple, no lo termine: espere.
+
+\subsection{Queso, suero y rendimiento}
+Después de cortar la cuajada, anote los \bt{kilos de queso} y su humedad, y el \bt{suero} (kilos y destino: porcicultores sin enfriar, venta enfriado u otro). Del análisis del suero anote grasa y proteína, o ninguna de las dos.
+
+El MES calcula el rendimiento en kg por cada 100 L. Si tiene la grasa y la proteína de la tina, lo compara con el teórico (fórmula de Van Slyke) y señala si sale de la banda de 90 a 110\,\%. Esa banda es \textbf{de prueba}: la verdadera sale de la línea base de cada queso.
+
+\subsection{Unir con el empaque}
+\begin{itemize}
+\item \textbf{Campesino y doble crema:} cuando el SCADA informe el lote empacado, únalo con su lote de tina en \bt{Pasó a empaque como… \fle{} Unir}. La orden del lote de tina sale de ahí: no se escribe dos veces. Sin esa unión no hay rastreo completo ni costo de ese lote.
+\item \textbf{Mozzarella:} se empaca en E17, que el SCADA no cuenta. Con el lote de tina terminado, escriba piezas, inicio y fin y toque \bt{Anotar empaque}: el MES crea el lote empacado, pendiente de Calidad.
+\end{itemize}
+
+El lote empacado queda con vencimiento: el día en que empezó a empacarse más la vida útil (campesino 15 días; doble crema y mozzarella 30). La vida útil \textbf{falta que Calidad la confirme}.
+
+\subsection{Solo en la base de pruebas: inventar una historia}
+El panel \bt{Para probar: inventar la historia de un lote} crea datos \textbf{marcados como SIMULADOS} para practicar. Si la receta está en borrador, la aprueba a nombre de la persona de prueba de Calidad. No existe en la base real y nunca inventa nada sobre un lote que no sea simulado.
+
+% ═════════════════════════ 10 ═════════════════════════
+\section{Silos y cámaras}
+
+\pag{Producción \fle{} Silos y cámaras}. Hay dos silos (\path{SILO-1}, \path{SILO-2}) y dos cámaras (\path{CAMARA-1}, \path{CAMARA-2}). Esos códigos los asignó el MES.
+
+\captura{05-silos}{Silos de leche y cámaras de producto terminado.}
+
+\subsection{Silos}
+\begin{itemize}
+\item La leche del silo se \textbf{mezcla}: cada lote de tina queda unido a todas las partidas que había, en proporción a lo que quedaba de cada una. Esa regla \textbf{falta que Calidad la confirme}.
+\item Para meter en un silo leche ya recibida: \bt{Pasar a un silo leche ya recibida}. Si la leche está retenida, nada de ese silo se podrá usar.
+\item Anote la temperatura con \bt{Anotar temperatura}. Por encima de \textbf{4 °C}, quedan retenidos los lotes de tina que saquen esa leche (la partida no).
+\end{itemize}
+
+\subsection{Cámaras}
+\begin{itemize}
+\item Guarde cada lote empacado: \bt{Guardar o mover un lote \fle{} Guardar en la cámara}.
+\item Rango: de \textbf{2 a 4 °C}. Una lectura fuera retiene los lotes que estaban dentro, también los liberados. Que baste una sola lectura \textbf{falta que Calidad lo confirme}.
+\item En cada cámara, arriba aparece lo que vence primero.
+\end{itemize}
+
+Una temperatura mal escrita \textbf{no se borra}: se anota la correcta y Calidad libera lo que se haya retenido, explicando por qué.
+
+% ═════════════════════════ 11 ═════════════════════════
+\section{Tiempos: por qué lotes iguales tardan distinto}
+
+\pag{Producción \fle{} Tiempos}. Reparte la duración de cada lote en la termoformadora, de su inicio a su fin. Dice \textbf{cuánto} estuvo parada o lenta la línea, no por qué fue lenta.
+
+\begin{tabularx}{\linewidth}{@{}p{4cm}X@{}}
+\toprule
+\bfseries Parte & \bfseries Qué es\\
+\midrule
+Tiempo ideal & Piezas procesadas por el ciclo ideal.\\
+Paro no programado & Detenida con una orden, sin que estuviera programado.\\
+Paro programado & Lavado, cambio u otro paro declarado.\\
+Parada sin orden & Detenida cuando no había una orden que cumplir.\\
+Marcha lenta & En marcha, pero por encima del ciclo ideal.\\
+Sin datos & Lo que el informe no permite saber. No se reparte.\\
+\bottomrule
+\end{tabularx}
+Las partes suman exactamente la duración total.
+
+\captura{06-tiempos}{Reparto de la duración de cada lote.}
+
+\subsection{Comparar y explicar}
+\begin{enumerate}
+\item Toque un lote. \bt{Típico} es la mediana de los lotes del mismo producto y tamaño (con menos de tres no se dice). Se marca el que la supera en más de 15\,\%.
+\item En \bt{Comparado con otro lote igual} vea en qué parte está la diferencia y quién puede actuar.
+\item En \bt{Explicaciones del lote}, escriba qué pasó (al menos 10 letras) y toque \bt{Anotar explicación}.
+\end{enumerate}
+
+\subsection{Causas de paro}
+Todo paro de más de \textbf{5 min} pide causa: falla mecánica, falla eléctrica, falta de material, limpieza, cambio de referencia, espera de calidad, falta de personal u otra (con detalle obligatorio). La meta es que \bt{Otra} no pase del 5\,\%. Para corregir una causa, toque \bt{Corregir}: queda la anterior en la historia.
+
+Un mismo paro de la línea puede aparecer dos veces (banda y robot): hoy se le pone causa a cada uno.
+
+% ═════════════════════════ 12 ═════════════════════════
+\section{Órdenes y paros hacia el SCADA}
+\label{cap:ordenes}
+
+\pag{Producción \fle{} Órdenes y paros}. El MES \textbf{pide}; el SCADA y su operador \textbf{deciden}.
+
+\captura{07-ordenes}{Órdenes y paros: el interruptor de envío y los formularios.}
+
+\subsection{Antes de la primera orden}
+\label{sec:antesorden}
+\begin{atencion}{Antes de enviar, sepa qué SCADA está corriendo}
+El SCADA actual \textbf{no arranca órdenes solo}: la línea la arranca el operador. La práctica con simulador y los flujos antiguos tienen un \textbf{modo automático} con el que una orden válida y sin avisos puede \textbf{arrancar la línea y el robot} 30 segundos después de su hora. El MES \textbf{no puede saber} cuál está corriendo ni si los equipos conectados son reales. Para probar: modo automático apagado o inexistente, sin equipos reales (o con las personas de P1 y P2 presentes) y con un \textbf{lote de prueba}.
+\end{atencion}
+
+\subsection{El interruptor «Envío al SCADA»}
+\begin{itemize}
+\item Está \textbf{apagado cada vez que se abre el MES}.
+\item Lo enciende solo el jefe: marque \bt{Sé qué SCADA está corriendo y qué equipos hay conectados} y toque \bt{Encender el envío}. Requiere broker y SCADA conectados.
+\item Se apaga solo si se pierde el broker o el SCADA, al cerrar el MES, o con \bt{Apagar el envío}.
+\item Apagado, el MES no puede enviar órdenes ni paros. El acuse de los turnos sigue funcionando.
+\item En una demostración normal o en una sesión temporal no existe. La variable \path{MES_ORDENES=no} lo quita.
+\end{itemize}
+
+\subsection{Cómo viaja cada pedido}
+\begin{enumerate}
+\item Usted llena el formulario y toca el botón. Aparece en el centro \bt{Revisa y confirma}, con lo que se va a enviar y sus avisos.
+\item \bt{Sí, enviar al SCADA} lo manda \textbf{una sola vez}; \bt{No, cancelar} no envía nada.
+\item Si no sale en 30 s, o se apaga el envío o se cierra el MES, queda como \bt{No salió} y \textbf{no se publica después}.
+\item Nada se reenvía solo. Un riesgo que no se puede quitar: si la conexión se cae justo mientras sale un mensaje, la librería MQTT podría repetirlo al reconectar.
+\end{enumerate}
+
+\captura{13-confirmar}{Antes de enviar, el MES muestra qué va a mandar y sus avisos.}
+
+\subsection{Nueva orden para la termoformadora}
+Solo campesino y doble crema (la mozzarella no pasa por E16).
+\begin{enumerate}
+\item Queso (necesita receta aprobada) y número de lotes, de 1 a 10.
+\item \bt{El queso estará listo}: déjelo vacío si es ahora. No puede ser en el pasado ni a más de una semana.
+\item \bt{Entregar antes de}, si hace falta. Si el tiempo no alcanza ni sin una sola pérdida, el MES avisa.
+\item \bt{Lote de prueba} (de 1 a 200 piezas, menos 24, que es el tamaño de la jornada simulada del SCADA).
+\item \bt{Urgente}: pasa adelante en la cola. \bt{Nota para el operador}, si hace falta.
+\item \bt{Enviar la orden…}, revisar y confirmar.
+\end{enumerate}
+El número es \path{OP-AAAAMMDD-Mnn} y cada lote \path{B-Q1-MAAMMDD-n}, para no chocar con los del SCADA. Las órdenes van \textbf{siempre en cola}: nunca reemplazan la que está en curso. El peso mínimo sale de la especificación vigente. Cuando la orden pasa a estar en curso, el SCADA envía a la línea y al robot el producto y el lote, y a la línea el peso mínimo; \textbf{que ellos lo usen todavía no está comprobado}.
+
+\subsection{En qué va una orden}
+La tabla \bt{Órdenes enviadas por el MES} muestra el último estado y, en \bt{Lo que pasó}, toda la historia, incluidos los reenvíos.
+
+\begin{tabularx}{\linewidth}{@{}p{5.4cm}X@{}}
+\toprule
+\bfseries Lo que dice & \bfseries Qué significa\\
+\midrule
+Saliendo… / Enviado: esperando al SCADA & Todavía no hay respuesta.\\
+Sin respuesta del SCADA & Pasaron 15 s sin respuesta. Revise en el SCADA.\\
+No salió / No se confirmó que saliera & No se publicó o no se sabe: revise en el SCADA antes de repetirlo.\\
+Aceptada / Aceptada con aviso & Queda en curso y la arranca el operador. Con aviso, revise en el SCADA por qué.\\
+En cola, puesto N & Espera a que se cierre la que está en curso.\\
+Pasó de la cola a estar en curso & El SCADA la activó.\\
+Rechazada & El SCADA no la aceptó; se muestran los motivos. Corrija y envíe una nueva.\\
+El SCADA contó la meta completa & Falta que el operador la cierre.\\
+Cerrada y completa / sin completar la meta & Cierre definitivo.\\
+Sacada de la cola, retirada o reemplazada & Ya no está pendiente.\\
+Cerrado en el MES por… & Una persona declaró que el SCADA la perdió.\\
+\bottomrule
+\end{tabularx}
+
+\begin{atencion}{«Aceptada» no es «hecha»}
+Lo que de verdad se produjo llega en los informes. El cumplimiento se mide con las piezas \textbf{buenas}, que son las que sirven al cliente. Desde el 28 de noviembre de 2026 el SCADA también completa la orden con piezas buenas; en registros anteriores podía darla por completa contando las rechazadas.
+\end{atencion}
+
+La línea \bt{Último aviso de cola del SCADA} lleva su fecha: es lo último que el SCADA dijo. El aviso previo antes de enviar cruza ese mensaje con las órdenes que el MES vio aceptar.
+
+\subsection{Sacar una orden de la cola}
+Solo las que están \textbf{en la cola}: \bt{Sacar de la cola \fle{} Sí, sacarla}. La que está en curso se cierra o retira \textbf{en el SCADA}. El MES nunca envía el mensaje vacío, porque le retiraría al SCADA la orden en curso, cualquiera que fuera.
+
+\subsection{Si el SCADA perdió un pedido}
+\label{sec:perdidos}
+El SCADA guarda en memoria la orden en curso, la cola y los paros programados: \textbf{si se reinicia, los pierde, y el MES no puede saberlo}. El jefe:
+\begin{enumerate}
+\item Revisa \textbf{en el SCADA} qué tiene y cuánto alcanzó a producir.
+\item En el pedido, toca \bt{El SCADA la perdió…} (o \bt{El SCADA lo perdió…} para un paro).
+\item Marca \bt{Revisé en el SCADA que ya no la tiene ni la está produciendo}.
+\item Escoge una de las dos:
+  \begin{itemize}
+  \item \bt{Volver a enviarla} (órdenes en cola o en curso, con el envío encendido): el SCADA la hace \textbf{completa, desde cero}; no se descuenta lo ya producido. Si en realidad todavía la tenía, el mismo número la actualiza sin repetirla.
+  \item Escribir \bt{Qué pasó} (al menos 10 letras) y \bt{Cerrarla en el MES (no envía nada)}. No necesita el envío encendido.
+  \end{itemize}
+\end{enumerate}
+Si ya se produjo una parte y solo falta el resto, \textbf{ciérrela} y envíe una orden nueva por lo que falta. Una orden que el SCADA ya contó completa no se vuelve a enviar. Si después el SCADA habla de un pedido que se había cerrado, \textbf{manda lo que él diga} y la pantalla lo avisa. Los mensajes viejos que el broker tenía guardados no cuentan como respuesta.
+
+Una orden sin respuesta también se puede reenviar con \bt{Reenviar…}, tras revisar en el SCADA que no la tiene ni la produjo.
+
+\captura{14-perdido}{«El SCADA la perdió»: los botones siguen apagados hasta marcar la casilla; para cerrarla hay que decir qué pasó.}
+\captura{15-cerrado}{La orden cerrada en el MES, con su historia.}
+
+\subsection{Paros programados}
+\bt{Programar un paro}: tipo (lavado CIP, cambio de formato o producto, mantenimiento preventivo, descanso, reunión u otro), minutos (1 a 480), hora de inicio (vacía: al llegar; nunca en el pasado) y motivo. Un paro programado \textbf{no detiene equipos}: mientras dura, estar parada no cuenta contra el OEE. Si la línea produce, ese tiempo sí cuenta; lo que pase de lo previsto vuelve a contar como paro. Se retira por su número con \bt{Retirar}.
+
+Estados: programado, en curso, terminado (porque se cumplió su tiempo, lo terminó el operador, lo retiró el MES o venció sin aplicarse), retirado o rechazado con sus motivos.
+
+\subsection{Pedir que paren la línea}
+JQ o CA escriben por qué (al menos 10 letras: lo lee el operador) y tocan \bt{Pedir el paro…}. En el SCADA aparece para \textbf{aceptar o rechazar}; sin respuesta, vence a los 5 minutos. El SCADA no avisa que la recibió, así que el MES espera 5 min y medio antes de decir que no hubo respuesta. \textbf{Que el operador acepte no prueba que los equipos hayan parado}: eso lo dicen los equipos. El MES no ofrece pedir el cierre del turno.
+
+\subsection{Programa del ERP en B2MML}
+En \bt{Programa del ERP (B2MML)} cargue el archivo XML. El MES lo revisa contra el esquema oficial B2MML y lo muestra como \textbf{propuestas}, con lo que impide cada una (piezas que no son lotes enteros, kilos en lugar de piezas, receta sin aprobar, fechas pasadas, otra línea). \bt{Pasar al formulario} llena la orden y deja la referencia del ERP en la nota; enviarla sigue siendo lo de siempre. El programa no se guarda ni se envía solo. Hay un ejemplo inventado en \path{datos_prueba\b2mml\programa_erp_ejemplo.xml}.
+
+% ═════════════════════════ 13 ═════════════════════════
+\section{Lo que se escribió en papel}
+
+Cuando no se pudo anotar en el momento, en \pag{Producción \fle{} Hojas de papel}:
+\begin{enumerate}
+\item Escriba el número de la hoja, por qué hubo papel (MES apagado o caído, sin red, sin equipo a la mano u otro, con detalle), quién la llenó y \bt{Empezar a pasarla}.
+\item Anote cada dato en su pantalla de siempre, con \textbf{la hora que dice la hoja}. Abajo queda un letrero mientras la esté pasando.
+\item Al terminar, \bt{Terminé la hoja}. Se puede retomar con \bt{Seguir pasando}.
+\end{enumerate}
+Todo queda marcado con la hoja. Pasadas \textbf{24 h} se carga igual y queda como \bt{tarde}. Las decisiones de Calidad, las devoluciones, las aprobaciones y las correcciones no salen de un papel: se anotan en el momento, con su hora real. \textbf{El papel no se salta ninguna regla}: si el MES no dejaría anotar algo, tampoco entra desde una hoja; hay que avisar a Calidad.
+
+% ═════════════════════════ 14 ═════════════════════════
+\section{Trazabilidad, despacho y correcciones}
+
+\pag{Trazabilidad \fle{} Rastreo y despacho}.
+
+\captura{08-rastreo}{Rastreo de un lote y despacho.}
+
+\subsection{Rastrear}
+Escoja un lote o una partida (o toque su número en cualquier página). El MES muestra \textbf{de qué salió} (hacia atrás) y \textbf{a dónde fue} (hacia adelante), con datos y estado de cada cosa, a quién se despachó, y cuánto tardó de la leche al despacho, con las esperas. Una \emph{espera} es todo tiempo sin un paso anotado: puede ser espera o un paso que nadie anotó. Desde aquí también se decide sobre lo rastreado.
+
+\subsection{Ejercicio de retiro de producto}
+Para comprobar la trazabilidad, haga periódicamente:
+\begin{enumerate}
+\item Escoja una partida de leche o un insumo.
+\item Rastréela hacia adelante: anote lotes de tina, lotes empacados, clientes, remisiones y piezas.
+\item Retenga lo que quede en la planta, escribiendo que es un ejercicio.
+\item Anote cuánto tardó. La meta del equipo es \textbf{menos de 5 minutos}.
+\item Calidad revisa y libera lo retenido en el ejercicio.
+\end{enumerate}
+
+\subsection{Despachar}
+La tabla \bt{Despacho} está ordenada por vencimiento y marca \bt{Sale primero} en el lote de cada queso que se puede despachar y vence antes. Solo se despacha lo que Calidad liberó, con vencimiento vigente; si no, dice por qué. \bt{Despachar…}: cliente, remisión, piezas y hora. No se pueden despachar más piezas de las que quedan.
+
+\subsection{Devoluciones}
+\label{sec:devoluciones}
+En \pag{Trazabilidad \fle{} Rastreo y despacho}, busque el lote. En la tabla \bt{A quién se despachó}, en el renglón del despacho del que vuelven las piezas, toque \bt{Anotar devolución…}: por qué volvió (la devolvió el cliente o volvió vencida), cuántas piezas, qué pasó y cuándo (vacío es ahora). Confirme con \bt{Sí, anotar la devolución}.
+\begin{itemize}
+\item \textbf{Lo devuelto no vuelve a la venta}: sigue contando como despachado. Registre su destino en la ficha del lote (destrucción o un destino que no sea alimento).
+\item \textbf{Lo que del mismo lote siga en la planta queda retenido.} Calidad lo revisa y decide; si lo libera, se puede despachar otra vez. Para liberar valen las mismas reglas de siempre.
+\item Nada de un lote con devolución puede volver a \textbf{proceso} (reproceso u otro canal), y si se usó como material de otro lote, ese otro no se despacha.
+\item Solo se puede devolver lo que salió en ese despacho, no antes de la hora en que salió. La devolución \textbf{no se borra}, y ese despacho ya \textbf{no se puede anular ni corregir}: revise antes de confirmar.
+\end{itemize}
+
+\subsection{Corregir un dato}
+\label{sec:corregir}
+Escoja la partida o el lote en el rastreo y use \bt{Corregir un dato}: elija qué quedó mal, escriba lo correcto y \textbf{por qué} (al menos 10 letras). Queda lo de antes, quién lo cambió y por qué. \textbf{Corregir nunca levanta una retención}; si con el dato corregido algo deja de cumplir, queda retenido. No se corrigen todavía las pruebas del detector, los destinos de rechazos ni las recetas.
+
+% ═════════════════════════ 15 ═════════════════════════
+\section{Informes de turno y aprobación}
+
+\pag{Informes \fle{} Informes de turno}.
+
+\captura{09-informes}{Historial de informes de turno y detalle de uno.}
+
+\subsection{Cómo llegan}
+Llegan solos al cerrar el turno en el SCADA, por dos caminos que no duplican: el broker y la carpeta \path{informes} del SCADA (el MES solo la lee, cada 10 s, y de ahí toma también el PDF). Si un informe llega corregido, quedan las dos versiones.
+
+\subsection{Qué trae cada uno}
+Responsable, órdenes, piezas, OEE con sus tres factores, tiempos, paros con su causa, peso de la inspección, alarmas y qué hacer ante las que sonaron, los lotes del turno con su estado en Calidad y las versiones recibidas. El PDF del turno es el mismo que genera el SCADA: \bt{Preparar el PDF} y luego \bt{Abrir el PDF} o \bt{Guardar una copia}.
+
+\subsection{Aprobar el turno (JQ)}
+\begin{enumerate}
+\item Abra el informe y lea \bt{Aprobación del turno}: cada punto dice \bt{Bien}, \bt{Ojo} (se puede aprobar) o \bt{Impide}.
+\item No se puede aprobar un turno de \textbf{ensayo} ni uno \textbf{provisional} (sin responsable o sin trabajadores: se completa en el SCADA y llega otra versión).
+\item Con paros de más de 5 min sin causa, anótelas en \pag{Tiempos} o escriba en la observación por qué se aprueba así (al menos 10 letras).
+\item \bt{Aprobar el turno}. Se firma \textbf{esa versión}; si llega otra, hay que revisarla y aprobarla aparte. La firma no se puede quitar.
+\end{enumerate}
+Aprobar el turno \textbf{no libera} lotes.
+
+% ═════════════════════════ 16 ═════════════════════════
+\section{El mes: informe, cierre y archivos para el ERP}
+
+\pag{Informes \fle{} Informe del mes}.
+
+\captura{10-mes}{Informe del mes.}
+
+\subsection{Qué muestra}
+El mes en una mirada (disponible para vender, lo que espera a Calidad, órdenes completas, pérdida estimada, cuánto del dato está completo), lo que el ERP tendría que hacer, las órdenes del mes (comparadas contra piezas \textbf{buenas}), qué se puede vender, qué despachar primero, la plata perdida estimada, las decisiones tomadas, la materia prima y la operación resumida. Se esperan \textbf{2 turnos por día de lunes a sábado} (falta confirmarlo). Las cifras en pesos solo las ven CA, CO, JQ y GE, también en los archivos.
+
+\subsection{El documento en PDF}
+\bt{Preparar el informe en PDF} arma el documento con código, secciones, gráficas y espacio para firmas. Antes del cierre sale marcado como \textbf{borrador}.
+
+\subsection{Cerrar el mes (JQ o GE)}
+\label{sec:cierre}
+\begin{enumerate}
+\item En \bt{Cierre del mes}, \bt{Cerrar el mes…}. Se muestra lo que está sin resolver.
+\item Escriba la observación. Es obligatoria (al menos 10 letras) si hay pendientes o si se vuelve a cerrar.
+\item \bt{Revisar y cerrar el mes…} y \bt{Sí, cerrar el mes}.
+\end{enumerate}
+Se guardan el PDF y los archivos \textbf{de ese momento}: no se recalculan, no se cambian ni se borran. Un error se corrige con otra revisión (02, 03…). Si después cambian las cifras, el panel muestra las diferencias; el PDF cerrado sigue igual. Un mes que no ha terminado solo se puede cerrar en la base de pruebas, como \textbf{ensayo}. Quién puede cerrar el mes \textbf{falta que lo confirme la empresa}.
+
+Baje lo cerrado con \bt{Traer el PDF cerrado} y los archivos para el ERP de esa revisión.
+
+\subsection{Archivos para el ERP}
+Tablas CSV (abren en Excel y Power BI), un JSON con todo y el desempeño del mes en \textbf{B2MML} (\path{OperationsPerformance}), sin cifras en pesos. Todavía no hay ERP: nada se envía solo. El B2MML se valida contra los esquemas oficiales; \textbf{cumplir el esquema no es cumplir la norma ISA-95}, y no se ha probado con un ERP real. \emph{The Business To Manufacturing Markup Language (B2MML) is used courtesy of MESA International.}
+
+% ═════════════════════════ 17 ═════════════════════════
+\section{Costo por lote y precios}
+
+\pag{Informes \fle{} Costo por lote} (CA, CO, JQ, GE).
+
+\captura{11-costos}{Costo estimado por lote de tina.}
+
+\begin{itemize}
+\item Cuenta la \textbf{leche, los insumos, el empaque y la crema} que entran a cada lote de tina, con los precios que regían cuando se abrió. No cuenta mano de obra, energía ni sobrepeso.
+\item Compara con el estándar de la receta y dice cuánto vale lo empacado según su estado, y lo perdido en rechazos y lo recuperado.
+\item Cada cifra dice qué precio usó, de qué clase (medido, estándar o supuesto) y de dónde sale. Los precios de arranque son los del modelo financiero de la quesería.
+\item Lo que no se sabe aparece como \bt{no disponible}, con el motivo. Un lote sin unir al empaque no se puede costear.
+\end{itemize}
+Es una \textbf{estimación de gestión}: el costo contable es del ERP.
+
+\subsection{Registrar un precio nuevo (CO)}
+Escoja qué precio cambió, el valor, la clase de dato y de dónde sale, y \bt{Registrar precio nuevo}. No reemplaza al anterior: vale desde ese momento; lo ya calculado no cambia.
+
+% ═════════════════════════ 18 ═════════════════════════
+\section{Indicadores y Power BI}
+
+\pag{Informes \fle{} Indicadores}. Tiene la \textbf{ficha} de 18 indicadores: para qué sirve, cómo se calcula, de dónde sale, quién responde, cada cuánto y con qué se compara. Quién responde y la referencia \textbf{falta que cada área los confirme}. No todas las cifras de la pantalla tienen ficha todavía.
+
+\subsection{Preparar los tableros (CA, CO, JQ, GE)}
+\begin{enumerate}
+\item Toque \bt{Preparar los datos para Power BI}.
+\item Abra \path{tableros\Queseria.pbip} y toque \bt{Actualizar}.
+\end{enumerate}
+Power BI no entra a la base: lee los archivos que prepara el MES, que llevan cifras en pesos. Se ven tan al día como la última vez que se prepararon. Power BI no deja guardar un \path{.pbip} dentro de OneDrive: guárdelo como \path{.pbix} o copie la carpeta \path{tableros} fuera. El MES calcula y Power BI solo junta: no vuelva a programar en Power BI cálculos que hace el MES. El proyecto de Power BI se genera por programa; los cambios hechos a mano se pierden al regenerarlo.
+
+% ═════════════════════════ 19 ═════════════════════════
+\section{Avisos y correos}
+
+\pag{Informes \fle{} Avisos y correos}. El MES crea un aviso cuando necesita que alguien haga algo:
+\begin{itemize}
+\item \textbf{Aprobar el turno}, para JQ, con el PDF del turno adjunto (si no llega en 2 minutos, sale sin él).
+\item \textbf{Decidir sobre retenidos}, para CA.
+\end{itemize}
+Un aviso queda \bt{Atendido} cuando eso de verdad se hace en el MES; no se marca a mano. Lo ocurrido hace más de 24 h al arrancar no genera avisos.
+
+Cada aviso queda como archivo \path{.eml} en la carpeta \path{salida_correo}. \textbf{El envío por correo está apagado} hasta que exista \path{config/correo.local.json} con \path{"enviar": true}.
+
+\subsection{Encender el envío}
+\begin{enumerate}
+\item \textbf{Primero apague el correo de cierre de turno del SCADA}, o llegarán dos correos por turno. En el SCADA se hace como diga su manual y avisando antes.
+\item Copie \path{config/correo.ejemplo.json} como \path{config/correo.local.json} y llénelo usted. Con Gmail se usa una \emph{contraseña de aplicación}.
+\item Ponga \path{"enviar": true} y las direcciones de JQ y CA.
+\item Cierre y abra el MES. La página dice si el envío está encendido o si el archivo está mal escrito.
+\end{enumerate}
+Nunca comparta ese archivo: tiene una contraseña. Un envío que falla queda marcado \bt{Falló el envío}, con el motivo.
+
+% ═════════════════════════ 20 ═════════════════════════
+\section{Conexión con el SCADA}
+
+\pag{Informes \fle{} Conexión con el SCADA} muestra broker, SCADA, último informe, mensajes recibidos, acuses, lo que el SCADA dice de su cola y los últimos 25 mensajes.
+
+\captura{12-conexion}{Estado de la conexión con el SCADA.}
+
+\subsection{Si el broker pide usuario y clave}
+\label{sec:clavebroker}
+Cuando el SCADA activa las claves de su broker, deja de entrar quien no tenga usuario. El MES entra con el usuario \texttt{mes}. Quien active las claves le entrega \textbf{solo} la clave de ese usuario. Con el MES cerrado, doble clic en \path{Clave del broker del MES.cmd}, escoja \textbf{1}, deje el usuario en \texttt{mes} y escriba la clave dos veces (no se ve al escribirla). Vuelva a abrir el MES. La clave queda en \path{config\mqtt.local.json}, que no se comparte ni entra a Git; la pantalla solo muestra el nombre del usuario. Si se desactivan las claves, use la opción \textbf{2} para quitarla.
+
+\subsection{Qué publica el MES}
+Solo cuatro tópicos fijos, QoS 1 y \textbf{sin retener}; no hay mensajes de nacimiento ni de despedida.
+
+\begin{tabularx}{\linewidth}{@{}p{4.6cm}X@{}}
+\toprule
+\bfseries Tópico & \bfseries Cuándo\\
+\midrule
+\path{apm/mes/turno/ack} & Solo, tras \textbf{guardar} cada informe de turno recibido, con el broker y el SCADA conectados. Uno por turno.\\
+\path{apm/mes/orden} & Cuando el jefe envía, reenvía o saca de la cola una orden.\\
+\path{apm/mes/paro} & Cuando el jefe programa o retira un paro.\\
+\path{apm/mes/solicitud} & Cuando JQ o CA piden un paro.\\
+\bottomrule
+\end{tabularx}
+
+Que un acuse quede \bt{enviado} no prueba que el SCADA lo haya procesado: eso se ve en el SCADA.
+
+\subsection{Qué escucha}
+Todo \path{apm/mes/#} y \path{apm/scada/online}. Guarda en la base el informe de turno y el registro de cierre de orden; las respuestas actualizan los pedidos; lo demás se muestra. Entra como \path{mes-fuquene-pruebas} con sesión persistente: el broker le guarda lo que llegue mientras está cerrado, \textbf{hasta que el broker se reinicie}. La carpeta de informes cubre lo que falte.
+
+\begin{atencion}{El broker acepta conexiones sin usuario}
+Hoy el broker del SCADA no pide clave. Cualquier programa en ese computador puede publicar mensajes como si fuera el SCADA o un MES. Poner usuarios y permisos requiere cambios en el SCADA y está pendiente.
+\end{atencion}
+
+\subsection{Comportamientos del SCADA que conviene conocer}
+Corresponden a la versión del SCADA del 28 de noviembre (cambio \path{417df11}). Se revisaron en su código y con sus funciones; no se han visto con este MES conectado en vivo.
+\begin{itemize}
+\item Si la orden en curso se \textbf{retira} o la \textbf{reemplaza} otra, el SCADA publica su registro de cierre y avisa \emph{retirada} o \emph{reemplazada}, aunque no haya producido. En el informe del turno solo aparece si produjo algo.
+\item La cola del SCADA se publica cada vez que cambia, al arrancar el SCADA y al recuperar el broker. Puede llegar dos veces seguidas igual. Aun así, la línea \bt{Último aviso de cola del SCADA} es lo último que él dijo, con su fecha.
+\item El botón \bt{Limpiar retenidos del simulador} del editor del SCADA ya no borra los mensajes de las órdenes si hay una en curso o en cola.
+\item Al reiniciar el SCADA se pierden la orden en curso, la cola y los paros programados. Su documentación dice ahora que volver a enviarlos \textbf{lo decide una persona en el MES} (sección~\ref{sec:perdidos}).
+\end{itemize}
+
+% ═════════════════════════ 21 ═════════════════════════
+\section{Copia y restauración}
+\label{cap:copia}
+
+\subsection{Hacer la copia (cada día)}
+Doble clic en \path{Copiar el MES.cmd}. El programa:
+\begin{enumerate}
+\item copia las bases \path{mes_pruebas} y \path{mes} con el usuario del MES (solo lee);
+\item \textbf{prueba la copia}: la restaura en un PostgreSQL temporal y aparte, y compara las filas de cada tabla, la versión y las reglas de la base;
+\item dice \bt{La copia sirve} o explica por qué no.
+\end{enumerate}
+No hace falta cerrar el MES ni pide claves. Las copias quedan en \path{MES_copias}, en la carpeta de su usuario de Windows, \textbf{fuera de OneDrive} a propósito; la variable \path{MES_COPIAS} escoge otra. Cada copia es una carpeta con la fecha y la hora; si algo falla, no queda una carpeta a medias.
+
+\begin{atencion}{Cuide las copias}
+Una copia tiene todos los datos del MES y los resúmenes de las contraseñas: guárdela como guarda el MES. Está en el mismo disco: \textbf{cada semana pase una a otro sitio}. No se borran solas. No incluye la carpeta \path{config}.
+\end{atencion}
+
+\subsection{Volver a probar una copia}
+\begin{center}\path{node scripts/copia.js probar}\end{center}
+Prueba la última; se puede escribir la carpeta de otra al final.
+
+\subsection{Restaurar}
+Restaurar pone una base como estaba en el momento de la copia: \textbf{lo anotado después no estará en ella}.
+\begin{enumerate}
+\item Cierre el MES.
+\item En un computador nuevo, primero instale todo y corra \path{Crear la base del MES.cmd}.
+\item Ejecute, con la carpeta de la copia y \path{pruebas} o \path{real}:\\
+\path{node scripts/copia.js restaurar "C:\Users\USUARIO\MES_copias\AAAA-MM-DD_HHMMSS" pruebas}
+\item El programa prueba primero la copia y pide la clave de \path{postgres}. Con la clave vacía no cambia nada.
+\item Carga la copia en una base nueva, la compara y solo entonces la pone en lugar de la actual. \textbf{La que había no se borra}: queda como \path{mes_pruebas_antes_AAAAMMDD_HHMMSS}.
+\item Si la copia es de una versión anterior, corra \path{Crear la base del MES.cmd}. Abra el MES.
+\end{enumerate}
+Esta restauración se ha probado con un PostgreSQL temporal; \textbf{falta hacer el ejercicio con las bases de uso}. Hágalo una vez antes de depender de ella.
+
+% ═════════════════════════ 22 ═════════════════════════
+\section{Fallas y qué hacer}
+\label{cap:fallas}
+
+\begin{longtable}{@{}p{5.2cm}p{9.4cm}@{}}
+\toprule
+\bfseries Qué pasa & \bfseries Qué hacer\\
+\midrule
+\endhead
+El MES dice que la base está en una versión anterior & Cerrarlo, correr \path{Crear la base del MES.cmd} y abrirlo.\\
+\bt{No se pudo consultar la base de datos. Nada se guardó} & Comprobar que el servicio de PostgreSQL esté encendido e intentar de nuevo.\\
+No abre y dice que no puede leer \path{config/mes.local.json} & Correr \path{Crear la base del MES.cmd}.\\
+La pantalla se ve como antes de un cambio & Cerrar la ventana negra del MES anterior y abrir de nuevo.\\
+\bt{Usuario o contraseña incorrectos} o demasiados intentos & Esperar 60 s; cambiar la contraseña con \path{Usuarios del MES.cmd}.\\
+\bt{Tu sesión no está abierta} & Entrar de nuevo (la sesión vence a los 30 min).\\
+\bt{Sin broker} & Comprobar que el SCADA y su broker estén abiertos. Si el SCADA activó las claves, el MES necesita la suya (sección~\ref{sec:clavebroker}). El MES reintenta solo.\\
+\bt{SCADA apagado} o sin señal & Abrir el SCADA. Los informes de la carpeta siguen entrando.\\
+No llega un informe & Revisar \pag{Conexión con el SCADA}: broker, carpeta y mensajes rechazados. Si el informe está en la carpeta del SCADA, llega solo.\\
+\bt{Hay informes que no se han podido guardar} & Recuperar la base; el MES reintenta. Si se cierra antes, quedan en la carpeta del SCADA.\\
+\bt{otro MES visto} & Comprobar que no esté activo el MES simulado del SCADA.\\
+Una orden \bt{Sin respuesta del SCADA} & Revisar en el SCADA si la recibió. No reenviar sin revisar.\\
+Se reinició el SCADA con pedidos abiertos & Sección~\ref{sec:perdidos}: volver a enviarlos o cerrarlos.\\
+El envío se apagó solo & Revisar el motivo que muestra la página, la conexión, y encenderlo de nuevo.\\
+No se puede terminar \bt{Verificar la tina} & Leer el motivo. Si falta limpieza: anotar una conforme, posterior al último uso. Si la tina la tiene otro lote: anotar los pasos de ese lote hasta el corte; si quedó mal anotado, lo corrige Calidad.\\
+Un lote no se puede despachar & La pantalla dice por qué: sin liberar, sin tina conocida, retenido, sin vencimiento, vencido u otro impedimento.\\
+No deja liberar: \bt{faltan pruebas que lo cubran} & Anotar con su hora real las pruebas que se hicieron antes de ese lote. Si no se hicieron, el lote no se puede liberar (sección~\ref{sec:pruebas}).\\
+No deja liberar: \bt{no se sabe de qué tina salió} & Unir el lote con su lote de tina en \pag{Producción \fle{} Leche y tina}.\\
+\bt{Esa hora todavía no ha llegado} & Revisar la fecha y la hora escritas. Vacía quiere decir ahora, salvo en las pruebas del detector, donde es obligatoria.\\
+El PDF no se genera & Comprobar que haya Edge o Chrome instalado.\\
+La copia \textbf{no sirve} & No darla por buena. Repetirla; si vuelve a fallar, avisar a quien mantiene el MES y conservar la anterior.\\
+\bt{Quedó una base … \_restaurando} & Es de un intento anterior: revisarla y borrarla a mano antes de repetir la restauración.\\
+Se anotó mal un dato & Corregirlo en el rastreo (sección~\ref{sec:corregir}); nada se borra.\\
+El MES no estaba disponible & Anotar en papel y pasarlo después como hoja de papel.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Si el MES no funciona}
+La producción no depende del MES: el SCADA sigue supervisando la línea. Mientras tanto, anote en papel con la hora de cada cosa; las decisiones de Calidad se anotan en el MES cuando vuelva. \textbf{No despache sin la liberación de Calidad} registrada de alguna forma verificable.
+
+% ═════════════════════════ 23 ═════════════════════════
+\section{Configuración y archivos}
+
+\subsection{Variables de entorno}
+Normalmente no se tocan.
+
+\begin{longtable}{@{}p{4.6cm}p{10cm}@{}}
+\toprule
+\bfseries Variable & \bfseries Para qué\\
+\midrule
+\endhead
+\path{MES_PUERTO} & Puerto de la pantalla (1882).\\
+\path{MES_ENTORNO} & \path{pruebas} (por defecto) o \path{real}.\\
+\path{MES_MQTT} & Broker, \path{equipo:puerto} (127.0.0.1:1883), o \path{no}.\\
+\path{MES_ACUSE} & \path{no}: escuchar sin acusar recibo.\\
+\path{MES_ORDENES} & \path{no}: quitar el envío de órdenes y paros.\\
+\path{MES_AVISOS} & \path{no}: apagar los avisos.\\
+\path{MES_SCADA_INFORMES} & Carpeta de informes del SCADA, o \path{no}.\\
+\path{MES_TABLEROS} & Carpeta de los datos de Power BI, o \path{no}.\\
+\path{MES_COPIAS} & Carpeta de las copias.\\
+\path{PG_BIN} & Carpeta de los programas de PostgreSQL.\\
+\path{MES_CONFIG}, \path{MES_USUARIOS}, \path{MES_CORREO_CONFIG}, \path{MES_SALIDA_CORREO}, \path{MES_MARCAS}, \path{MES_MQTT_ID}, \path{MES_MQTT_TEMPORAL} & Rutas e identificadores que usan las pruebas.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Archivos que importan}
+\begin{tabularx}{\linewidth}{@{}p{6cm}X@{}}
+\toprule
+\bfseries Archivo o carpeta & \bfseries Contenido\\
+\midrule
+\path{config/mes.local.json} & Clave del usuario de la base. No se abre ni se comparte.\\
+\path{config/usuarios.local.json} & Resúmenes de las contraseñas.\\
+\path{config/correo.local.json} & Configuración y contraseña del correo, si se usa.\\
+\path{salida_correo/} & Correos de los avisos.\\
+\path{tableros/} & Proyecto de Power BI y sus datos.\\
+\path{esquemas/b2mml/} & Esquemas oficiales B2MML, sin editar.\\
+\path{docs/} & Diseño, retroalimentación para el SCADA y este manual.\\
+\path{db/} & Estructura de la base y sus actualizaciones.\\
+\bottomrule
+\end{tabularx}
+
+La pantalla se genera desde \path{tools/}; no se edita en Node-RED (el editor está apagado).
+
+\subsection{Seguridad y datos}
+\begin{itemize}
+\item La pantalla solo se abre en el computador donde corre el MES. Abrirla a la red requiere decidir antes cómo protegerla.
+\item Las contraseñas se guardan solo como resumen; el MES bloquea tras 5 intentos.
+\item La historia no se puede modificar ni borrar desde el MES.
+\item No comparta usuarios: cada firma y decisión lleva el nombre de quien la hizo.
+\item El proyecto está hoy en una carpeta de OneDrive, incluida la configuración: tenga cuidado con quién tiene acceso a esa cuenta.
+\end{itemize}
+
+% ═════════════════════════ 24 ═════════════════════════
+\section{Lo que falta y lo que no está probado}
+\label{cap:falta}
+
+\subsection{Requisitos obligatorios sin construir o a medias}
+\begin{tabularx}{\linewidth}{@{}p{5.2cm}X@{}}
+\toprule
+\bfseries Requisito & \bfseries Situación\\
+\midrule
+Plan de muestreo, muestras de laboratorio al cerrar el lote y sus resultados & No construido. Las muestras de pH y elasticidad son otra cosa.\\
+Secuencia del día por tina y línea & No construido.\\
+Constancia de la revisión diaria de Calidad & No existe en el sistema.\\
+Historia y OEE por semana & No hay vista semanal.\\
+Orden cumplida comprobada en el equipo & A medias: depende de lo que informen SCADA, P1 y P2.\\
+Todo indicador con ficha & 18 fichas; faltan cifras.\\
+Peso por lote; tiempo y sobrepeso en pesos & A medias: el peso llega por turno.\\
+Usuario del broker con permisos & Pendiente (requiere cambios en el SCADA).\\
+Copia diaria & La copia y su prueba existen; hacerla cada día es manual.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Para usarlo en producción}
+\begin{itemize}
+\item Operar con la base real: crear sus usuarios y un arranque para ella.
+\item Instalarlo en un computador servidor, que arranque solo, y decidir cómo se abre desde otros equipos.
+\item Validar con Calidad las reglas, los rangos, las recetas y las fichas.
+\item Probar con P1 y P2 reales, con las claves del broker y con la copia sobre las bases de uso.
+\end{itemize}
+
+\subsection{Sin probar}
+Equipos reales de P1 y P2; un ERP; un SCADA real reiniciado con pedidos del MES; el acuse de recibo contra el SCADA real; varias personas usándolo a la vez en planta; el tablero de Power BI con datos propios; «cerrar el mes» por una persona con sus datos; la restauración sobre las bases de uso.
+
+% ═════════════════════════ Anexos ═════════════════════════
+\clearpage
+\appendix
+\section{Límites y parámetros vigentes}
+\label{anx:limites}
+Salen de la base de datos; se cambian con una actualización de la base, no desde la pantalla. \textbf{Por confirmar} marca lo que propuso el equipo de desarrollo y nadie de la empresa ha aprobado.
+
+\begin{longtable}{@{}p{8.4cm}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+\bfseries Parámetro & \bfseries Valor & \bfseries Situación\\
+\midrule
+\endhead
+Leche: temperatura máxima de llegada & 6 °C & documentos del equipo\\
+Leche: acidez & 0,13 a 0,17\,\% & documentos del equipo\\
+Leche: densidad & 1,030 a 1,033 & documentos del equipo\\
+Leche: horas máximas en silo & 24 h & documentos del equipo\\
+Pasteurización mínima & 72 °C, 15 s & documentos del equipo\\
+Antigüedad máxima de la prueba del detector y del expulsor al empezar el lote & 7 h & por confirmar\\
+pH para hilar & 5,1 a 5,3 & documentos del equipo\\
+Silo: temperatura máxima & 4 °C & documentos del equipo\\
+Cámaras: temperatura & 2 a 4 °C & documentos del equipo\\
+Mezcla en silo en proporción; una sola lectura fuera retiene & regla & por confirmar\\
+Vida útil Q1 / Q2 / Q3 & 15 / 30 / 30 días & por confirmar\\
+Aviso de vencimiento próximo & 7 días & por confirmar\\
+Banda de rendimiento frente al teórico & 90 a 110\,\% & de prueba\\
+Desviación de dosis que se señala & 10\,\% & por confirmar\\
+Descuadre de rechazos tolerado & 0 & calibrar con P1\\
+¿El metal sale separado del resto? & No & según el equipo actual\\
+Paro que exige causa & más de 5 min & de arranque\\
+Lote fuera de lo normal & 15\,\% sobre la mediana & de arranque\\
+Turnos esperados por día, lunes a sábado & 2 & por confirmar\\
+Cobertura mínima de insumos & 15 días & lo define Compras\\
+Plazo para pasar el papel & 24 h & por confirmar\\
+Peso Q1 y Q2: rechazo en línea / promedio mínimo & 495 g / 500 g & decisión delegada, por confirmar\\
+Peso: límite legal calculado & 2,5\,\% bajo 485 g; nada bajo 470 g & lectura propia, no jurídica\\
+\bottomrule
+\end{longtable}
+
+\section{Lista de verificación diaria (para imprimir)}
+\begin{longtable}{@{}p{11cm}p{1.4cm}p{2.2cm}@{}}
+\toprule
+\bfseries Fecha: \hrulefill & \bfseries Hecho & \bfseries Iniciales\\
+\midrule
+\endhead
+Reunión de arranque con «Hoy»; acciones anotadas y revisadas & \casilla & \\\midrule
+Leche recibida con todos sus controles & \casilla & \\\midrule
+Limpiezas de las tinas anotadas antes de usarlas & \casilla & \\\midrule
+Pasteurizaciones revisadas por Calidad (constancia: \hrulefill) & \casilla & \\\midrule
+Pruebas del detector y del expulsor anotadas & \casilla & \\\midrule
+Lotes de tina unidos a su empaque & \casilla & \\\midrule
+Temperaturas de silos y cámaras anotadas & \casilla & \\\midrule
+Lotes retenidos y pendientes revisados por Calidad & \casilla & \\\midrule
+Paros de más de 5 min con causa & \casilla & \\\midrule
+Turnos del día aprobados & \casilla & \\\midrule
+Despachos anotados, primero lo que vence antes & \casilla & \\\midrule
+Pedidos al SCADA sin respuesta o perdidos, resueltos & \casilla & \\\midrule
+Copia de las bases hecha y «La copia sirve» & \casilla & \\
+\bottomrule
+\end{longtable}
+
+\section{Glosario}
+\begin{longtable}{@{}p{4cm}p{10.6cm}@{}}
+\toprule
+\bfseries Término & \bfseries En sencillo\\
+\midrule
+\endhead
+Acuse de recibo & Mensaje corto que dice «recibí tu informe».\\
+B2MML & El formato XML de la industria para intercambiar datos entre el ERP y la planta.\\
+Broker MQTT & El «cartero» por el que SCADA y MES se mandan mensajes.\\
+CIP & Limpieza de un equipo en el sitio, sin desmontarlo.\\
+Cpk & Qué tan lejos está el proceso de su límite, medido en su propia variación.\\
+E16 / E17 & Estaciones de empaque: termoformadora con robot (E16) y el empaque de la mozzarella (E17).\\
+ERP & El sistema que lleva el negocio: compras, ventas y contabilidad.\\
+Genealogía & De qué salió cada lote y a dónde fue.\\
+Lote de tina / lote empacado & El queso que se hace en una tina / las piezas que cuenta el empaque.\\
+OEE & De lo que se habría podido producir en el tiempo programado, cuánto salió bueno.\\
+P1, P2 & Los equipos de inspección de la línea y el robot, desarrollados aparte.\\
+QoS 1 / retenido & El mensaje llega al menos una vez / el broker guarda el último de ese asunto.\\
+Receta maestra / de control & La receta oficial / la copia usada en un lote.\\
+Retener & Bloquear: no se puede usar ni despachar hasta que Calidad decida.\\
+\bottomrule
+\end{longtable}
+
+\end{document}

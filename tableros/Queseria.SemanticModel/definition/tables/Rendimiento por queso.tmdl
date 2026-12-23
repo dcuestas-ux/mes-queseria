@@ -1,0 +1,50 @@
+table 'Rendimiento por queso'
+	lineageTag: bafa69b1-defd-46e6-ad4d-f44895c8f6ec
+
+	measure 'Kilos de queso por 100 L' = DIVIDE(SUM('Rendimiento por queso'[Kilos]), SUM('Rendimiento por queso'[Litros])) * 100
+		formatString: #,0.0
+		lineageTag: 5cb99200-9b49-47d3-ae89-c4afddfd95bd
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: 05f1311e-0339-409c-aa88-dc0845461f43
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Queso
+		dataType: string
+		lineageTag: 13d020c5-01fb-4780-ab5e-9e6701b5cb48
+		summarizeBy: none
+		sourceColumn: queso
+
+	column Tinas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9e611c28-3a0e-470c-a99d-2960ff2035ff
+		summarizeBy: none
+		sourceColumn: tinas
+
+	column Litros
+		dataType: double
+		formatString: #,0.##
+		lineageTag: b29d8160-8e31-4a8b-a8a4-23f6aac1c526
+		summarizeBy: none
+		sourceColumn: litros
+
+	column Kilos
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 214a3cc8-0a1f-4492-a5b6-89b1242c022a
+		summarizeBy: none
+		sourceColumn: kg
+
+	partition 'Rendimiento por queso' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\rendimiento_queso.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"mes", type text}, {"queso", type text}, {"tinas", Int64.Type}, {"litros", type number}, {"kg", type number}}, "en-US")
+				in
+				    Tipos

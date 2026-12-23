@@ -1,0 +1,145 @@
+table 'Producción por día'
+	lineageTag: 90e35c3f-e9ee-41e8-a877-c5bc1d78796d
+
+	measure Disponibilidad =
+			VAR p = SUM('Producción por día'[Suma programado (s)])
+			VAR m = SUM('Producción por día'[Suma en marcha (s)])
+			VAR q = SUM('Producción por día'[Suma procesadas OEE])
+			RETURN IF(p > 0 && m > 0 && q > 0, MIN(1, DIVIDE(m, p)))
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: 98ab82a9-1ce3-4556-a133-0a824dc5f28f
+
+	measure 'Rendimiento de la línea' =
+			VAR p = SUM('Producción por día'[Suma programado (s)])
+			VAR m = SUM('Producción por día'[Suma en marcha (s)])
+			VAR q = SUM('Producción por día'[Suma procesadas OEE])
+			RETURN IF(p > 0 && m > 0 && q > 0, MIN(1, DIVIDE(SUM('Producción por día'[Suma teórico (s)]), m)))
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: 64b64432-c3f3-49aa-aa14-a9a98ea7838f
+
+	measure Calidad =
+			VAR p = SUM('Producción por día'[Suma programado (s)])
+			VAR m = SUM('Producción por día'[Suma en marcha (s)])
+			VAR q = SUM('Producción por día'[Suma procesadas OEE])
+			RETURN IF(p > 0 && m > 0 && q > 0, DIVIDE(SUM('Producción por día'[Suma buenas OEE]), q))
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: 0dcebce2-a149-4994-a46f-b3e6c77653b1
+
+	measure OEE = [Disponibilidad] * [Rendimiento de la línea] * [Calidad]
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: 6b99733a-8bc1-4478-a000-a2675fc78a87
+
+	measure 'Piezas buenas' = SUM('Producción por día'[Buenas])
+		formatString: #,0
+		lineageTag: 5eb72094-751e-43c8-a9a9-69aa07adfb7e
+
+	measure 'Piezas rechazadas' = SUM('Producción por día'[Rechazadas])
+		formatString: #,0
+		lineageTag: 6f632586-ab14-4d0d-a763-ac7ea2e4ed27
+
+	measure Rechazo = DIVIDE([Piezas rechazadas], [Piezas buenas] + [Piezas rechazadas])
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: db5e6a2c-132f-4936-ad00-85fb20547b8c
+
+	measure 'Horas en paro' = DIVIDE(SUM('Producción por día'[Paro (s)]), 3600)
+		formatString: #,0.0
+		lineageTag: ea7fa3a3-cfe2-4f3a-a837-09a05efd3678
+
+	column 'Día'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: ed55e8af-ec94-40cf-a5c3-9c730c96e462
+		summarizeBy: none
+		sourceColumn: dia
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: 055c6d21-b7f9-412f-a79d-e141ad7efe65
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Turnos
+		dataType: int64
+		formatString: #,0
+		lineageTag: fdb84b86-e7ba-4d72-a6b7-b32ec2b6525a
+		summarizeBy: none
+		sourceColumn: turnos
+
+	column 'Turnos sin datos para el OEE'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 32ec16b9-4223-4e14-ad67-9ba660aeca62
+		summarizeBy: none
+		sourceColumn: turnos_sin_base
+
+	column Buenas
+		dataType: int64
+		formatString: #,0
+		lineageTag: b6148c76-b67e-4078-a914-79566ef89825
+		summarizeBy: none
+		sourceColumn: buenas
+
+	column Rechazadas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8db0fd91-20f8-4132-a5bf-cc903acca081
+		summarizeBy: none
+		sourceColumn: rechazadas
+
+	column 'Paro (s)'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: ed5c307f-e014-40cb-a112-0c406b129f61
+		summarizeBy: none
+		sourceColumn: paro_s
+
+	column 'Suma programado (s)'
+		dataType: double
+		formatString: #,0.##
+		isHidden
+		lineageTag: 23278aa0-4a5b-435f-aea1-25647b36d13b
+		summarizeBy: none
+		sourceColumn: suma_programado_s
+
+	column 'Suma en marcha (s)'
+		dataType: double
+		formatString: #,0.##
+		isHidden
+		lineageTag: dfc57511-b9e2-4d16-a269-3abb91531b8b
+		summarizeBy: none
+		sourceColumn: suma_marcha_s
+
+	column 'Suma teórico (s)'
+		dataType: double
+		formatString: #,0.##
+		isHidden
+		lineageTag: 8a8b2cdb-97b5-4b94-aab2-ab531a866175
+		summarizeBy: none
+		sourceColumn: suma_teorico_s
+
+	column 'Suma buenas OEE'
+		dataType: double
+		formatString: #,0.##
+		isHidden
+		lineageTag: 46210efb-2fd7-4981-a82f-c83e674d4c2f
+		summarizeBy: none
+		sourceColumn: suma_buenas
+
+	column 'Suma procesadas OEE'
+		dataType: double
+		formatString: #,0.##
+		isHidden
+		lineageTag: 251041c7-32af-4fa6-a757-ff1323e1bdf0
+		summarizeBy: none
+		sourceColumn: suma_procesadas
+
+	partition 'Producción por día' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\produccion_dias.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"dia", type date}, {"mes", type text}, {"turnos", Int64.Type}, {"turnos_sin_base", Int64.Type}, {"buenas", Int64.Type}, {"rechazadas", Int64.Type}, {"paro_s", type number}, {"suma_programado_s", type number}, {"suma_marcha_s", type number}, {"suma_teorico_s", type number}, {"suma_buenas", type number}, {"suma_procesadas", type number}}, "en-US")
+				in
+				    Tipos

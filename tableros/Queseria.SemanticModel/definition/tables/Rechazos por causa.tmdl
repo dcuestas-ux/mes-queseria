@@ -1,0 +1,43 @@
+table 'Rechazos por causa'
+	lineageTag: c30398d5-e1b7-4c6b-a02e-f4c9778f0eb5
+
+	measure 'Rechazadas por causa' = SUM('Rechazos por causa'[Piezas])
+		formatString: #,0
+		lineageTag: a5b904b2-8a82-4719-a17e-f25d0d8cbb59
+
+	column 'Día'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 7526e827-2d77-4fb7-ab65-188e2198ca6c
+		summarizeBy: none
+		sourceColumn: dia
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: 2b71cf68-aaeb-476a-acf2-5ddfc9979f92
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Causa
+		dataType: string
+		lineageTag: bb145bc5-0490-4ad1-aed3-a4c938405687
+		summarizeBy: none
+		sourceColumn: causa
+
+	column Piezas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 996a1621-6cee-40b1-a298-66e7a8abf2ad
+		summarizeBy: none
+		sourceColumn: piezas
+
+	partition 'Rechazos por causa' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\rechazos_causas.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"dia", type date}, {"mes", type text}, {"causa", type text}, {"piezas", Int64.Type}}, "en-US")
+				in
+				    Tipos

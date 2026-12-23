@@ -1,0 +1,42 @@
+{
+ "tipo": "registro_orden",
+ "version": 1,
+ "id": "OP-20261125-Q1",
+ "estado": "COMPLETADA",
+ "origen": "P3-SCADA",
+ "linea": "E16",
+ "producto": "Q1 campesino 500 g",
+ "receta": "RM-Q1-v3",
+ "tina": "TQ-301",
+ "meta_piezas": 1098,
+ "piezas_por_lote": 1098,
+ "producido": 1052,
+ "procesadas": 1102,
+ "excedente": 4,
+ "rechazadas": 50,
+ "producido_turno": 356,
+ "rechazadas_turno": 17,
+ "cumplimiento": 1.0036,
+ "rendimiento_buenas": 0.9546,
+ "recibida": "2026-11-25T15:25:13.000Z",
+ "inicio_real": "2026-11-25T15:25:51.600Z",
+ "cumplida": "2026-11-25T17:43:10.200Z",
+ "cierre": "2026-11-25T17:43:40.200Z",
+ "duracion_s": 8239,
+ "duracion_hasta_cierre_s": 8269,
+ "ventana_programada_s": 12600,
+ "a_tiempo": true,
+ "ritmo_piezas_h": 459.7,
+ "ciclo_medio_s": 7.48,
+ "lotes": [
+  {
+   "id": "B-Q1-0241",
+   "piezas": 1098,
+   "buenas": 1048,
+   "rechazadas": 50,
+   "inicio": "2026-11-25T15:25:51.600Z",
+   "fin": "2026-11-25T17:43:10.200Z",
+   "duracion_s": 8239
+  }
+ ]
+}

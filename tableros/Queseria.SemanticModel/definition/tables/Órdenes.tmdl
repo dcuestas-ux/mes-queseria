@@ -1,0 +1,97 @@
+table 'Órdenes'
+	lineageTag: 3beb189a-ee16-4fba-a51c-8c1a8876c846
+
+	measure 'Órdenes cerradas' = CALCULATE(COUNTROWS('Órdenes'), 'Órdenes'[Cerrada] = TRUE(), 'Órdenes'[Retirada o reemplazada] = FALSE())
+		formatString: #,0
+		lineageTag: 54d1e169-cc71-464e-ac86-42de192b7473
+
+	measure 'Órdenes completas' = CALCULATE(COUNTROWS('Órdenes'), 'Órdenes'[Completa] = TRUE())
+		formatString: #,0
+		lineageTag: e6c5ed3c-02d2-4986-a044-15a3dccfa987
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: 8a085ee2-5ed1-480c-ab9f-0c5fbbccdde6
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Orden
+		dataType: string
+		lineageTag: e4bc6b30-ae51-4420-a7c1-b0611f553405
+		summarizeBy: none
+		sourceColumn: orden
+
+	column Producto
+		dataType: string
+		lineageTag: 8413871f-2d2f-487d-addb-ec372da76469
+		summarizeBy: none
+		sourceColumn: producto
+
+	column Meta
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4dd23be6-0e3b-4aac-a75b-1370f4f5c687
+		summarizeBy: none
+		sourceColumn: meta
+
+	column Buenas
+		dataType: int64
+		formatString: #,0
+		lineageTag: eb8fc8b0-d1ad-4df7-a841-b777ae70e51f
+		summarizeBy: none
+		sourceColumn: buenas
+
+	column Rechazadas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9b88aae8-22dd-451e-ab50-c124bd7a9abb
+		summarizeBy: none
+		sourceColumn: rechazadas
+
+	column Faltaron
+		dataType: int64
+		formatString: #,0
+		lineageTag: 24bfd076-5b96-428e-afaa-00f09e59d46a
+		summarizeBy: none
+		sourceColumn: faltaron
+
+	column Cerrada
+		dataType: boolean
+		lineageTag: bc335107-240f-4ac1-aeb7-22f2117f38df
+		summarizeBy: none
+		sourceColumn: cerrada
+
+	column 'Retirada o reemplazada'
+		dataType: boolean
+		lineageTag: 63468952-a216-476d-ac20-76352bcbf10a
+		summarizeBy: none
+		sourceColumn: anulada
+
+	column Completa
+		dataType: boolean
+		lineageTag: 73e81083-a41e-4250-a345-693da51c4a11
+		summarizeBy: none
+		sourceColumn: completa
+
+	column 'A tiempo'
+		dataType: boolean
+		lineageTag: cacb3913-6070-4629-ac2d-ee4a1288dfba
+		summarizeBy: none
+		sourceColumn: a_tiempo
+
+	column Estado
+		dataType: string
+		lineageTag: 8f0540ca-6fd0-4bdc-ae2e-fbccf94b48fd
+		summarizeBy: none
+		sourceColumn: estado
+
+	partition 'Órdenes' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\ordenes.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"mes", type text}, {"orden", type text}, {"producto", type text}, {"meta", Int64.Type}, {"buenas", Int64.Type}, {"rechazadas", Int64.Type}, {"faltaron", Int64.Type}, {"cerrada", type logical}, {"anulada", type logical}, {"completa", type logical}, {"a_tiempo", type logical}, {"estado", type text}}, "en-US")
+				in
+				    Tipos

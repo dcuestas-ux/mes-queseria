@@ -1,0 +1,8 @@
+{
+  "name": "mes-queseria-pantallas",
+  "private": true,
+  "description": "Pantallas del MES: Node-RED aparte del SCADA",
+  "dependencies": {
+    "@flowfuse/node-red-dashboard": "1.30.2"
+  }
+}

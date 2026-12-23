@@ -1,0 +1,194 @@
+% Guion de la demostración del MES · Lácteos Fúquene S.A.S. Mismo aspecto que el manual.
+% Compilar: tectonic -X compile Guion_demostracion_MES.tex   (el recorrido se ensayó el 28-nov-2026)
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{iftex}
+% la misma letra sin remates que el manual del SCADA, con cualquiera de los dos compiladores
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{tgheros}
+\else
+  \usepackage{fontspec}
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\spanishplainpercent
+\usepackage[a4paper,left=20mm,right=18mm,top=22mm,bottom=20mm,headheight=26pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array,tabularx,longtable,booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{caption}
+% los nombres de archivos y las órdenes llevan espacios: que se vean
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{marino}{HTML}{0D305A}
+\definecolor{gris}{HTML}{4A5C72}
+\definecolor{linea}{HTML}{C9CED6}
+\definecolor{fondo}{HTML}{F2F4F7}
+
+\urlstyle{tt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=1.4em,after=\vspace{4pt}}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{8pt}
+
+\titleformat{\section}{\Large\bfseries\color{marino}}{\thesection}{0.7em}{}[{\color{linea}\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries\color{marino}}{\thesubsection}{0.6em}{}
+
+% un título no se queda solo al final de la hoja
+\newcommand{\saltosi}[1]{\par\vskip0pt plus #1\baselineskip\penalty-250\vskip0pt plus -#1\baselineskip}
+\newcommand{\sectionbreak}{\saltosi{9}}
+\newcommand{\subsectionbreak}{\saltosi{5}}
+% en el índice, aire entre el número y el título
+\makeatletter
+\let\numeroviejo\numberline
+\renewcommand{\numberline}[1]{\numeroviejo{#1}\hspace{0.5em}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Lácteos Fúquene S.A.S. · MES de la quesería}
+\fancyhead[R]{\small\color{gris}MES-GD-001 · Rev. 00}
+\fancyfoot[L]{\small\color{gris}Guion de demostración · datos simulados}
+\fancyfoot[R]{\small\color{gris}Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\small\color{gris}Página \thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newcommand{\fle}{\textrightarrow}
+\newcommand{\casilla}{\fbox{\rule{0pt}{1.3ex}\hspace{1.3ex}}}
+% texto de la pantalla (botones, páginas) y rutas, comandos o nombres técnicos
+\newcommand{\bt}[1]{\textbf{#1}}
+\newcommand{\pag}[1]{\textsf{#1}}
+% aviso con una línea al margen: una condición que hay que cumplir o algo que puede salir mal
+\newenvironment{atencion}[1]{\par\medskip\noindent\begin{tabular}{@{}!{\color{marino}\vrule width 2.5pt}p{0.95\linewidth}@{}}\textbf{#1.} }{\end{tabular}\par\medskip}
+% captura de pantalla: si el archivo no está, se dice en su lugar
+\newcommand{\captura}[2]{%
+  \begin{figure}[H]\centering
+  \IfFileExists{capturas/#1.png}{\fbox{\includegraphics[width=0.96\linewidth,height=0.52\textheight,keepaspectratio]{capturas/#1.png}}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\vspace{1.2cm}\color{gris}Captura no incluida: \texttt{\detokenize{#1.png}}\vspace{1.2cm}}}}
+  \caption{#2}\end{figure}}
+
+\begin{document}
+
+{\color{marino}{\large\bfseries LÁCTEOS FÚQUENE S.A.S.}\par}
+{\color{marino}\LARGE\bfseries Guion de la demostración del MES\par}
+{\color{gris}Unos 10 minutos · datos \textbf{simulados} · base temporal que se borra al cerrar\par}
+\medskip
+
+\section*{Antes de exponer}
+\begin{itemize}
+\item Unos 3 minutos antes, doble clic en \path{Demostración del MES.cmd}. Tarda cerca de un minuto: abre el navegador y muestra en su ventana negra la \textbf{contraseña de ese momento}. Anótela. Es la misma para los dos usuarios.
+\item \textbf{No haga clic dentro de la ventana negra.} La demostración casi no escribe en ella, pero déjela quieta. Cerrarla termina la demostración.
+\item Usuarios: \texttt{ca.prueba} (Calidad) y \texttt{jq.prueba} (jefe de quesería). Para cambiar: \bt{Salir} y entrar con el otro.
+\item La historia es de noviembre: para que no aparezca vencida, en la demostración se corren los vencimientos. En la planta no.
+\item Maximice el navegador. Arriba a la derecha debe verse \bt{BASE DE PRUEBAS · DATOS SIMULADOS}.
+\item Si algo queda mal en medio del ensayo, cierre la ventana negra y vuelva a abrir: la historia empieza otra vez.
+\end{itemize}
+
+\section*{Para empezar (30 segundos)}
+\begin{atencion}{Diga}
+El MES es una propuesta que acompaña el proyecto. Organiza lo que pasa en la quesería: qué lote existe, de qué salió, si Calidad lo liberó, por qué tardó y a quién se entregó. Lo que van a ver son datos simulados y no está conectado en vivo a la línea.
+\end{atencion}
+
+\section{La reunión de arranque (1 min) · Calidad}
+Entre con \texttt{ca.prueba}. Se abre \pag{Hoy}.
+\begin{itemize}
+\item Muestre el OEE del día, \bt{Pendientes, con responsable} y las causas de paro.
+\item Diga: \emph{cada pendiente dice quién responde y lleva a la página donde se resuelve.}
+\end{itemize}
+
+\section{Un lote retenido y por qué (1 min) · Calidad}
+\pag{Calidad} \fle{} lote \texttt{B-Q1-0237}.
+\begin{itemize}
+\item Muestre \bt{Por qué retuvo el MES}: la orden pedía 500 g como mínimo y la línea rechazaba bajo 495 g; pasaron 205 piezas que no cumplen la orden.
+\item Diga: \emph{el MES retiene solo; liberar siempre es de Calidad.}
+\end{itemize}
+
+\section{El freno antes de liberar (2 min)}
+\subsection*{3.1 No deja liberar · Calidad}
+Lote \texttt{B-Q1-0233}. Arriba dice dos cosas que faltan: \textbf{no se sabe de qué tina salió} y \textbf{no hay pruebas del detector que lo cubran}. En \bt{Motivo} escriba \texttt{controles conformes} y toque \bt{Liberar}: el MES no lo permite y dice qué hacer.\\
+Diga: \emph{ni Calidad puede saltárselo; lo impide la base de datos, no solo la pantalla.}
+
+\subsection*{3.2 Unir la tina · jefe de quesería}
+\bt{Salir} y entre con \texttt{jq.prueba}. \pag{Producción \fle{} Leche y tina}. Hay dos lotes de tina: use el que dice \textbf{\bt{Pasó a empaque como}} (el que dice \emph{También se empacó como} ya está unido). Escoja \texttt{B-Q1-0233} y toque \bt{Unir}.
+
+\subsection*{3.3 Anotar las pruebas y liberar · Calidad}
+\bt{Salir} y entre con \texttt{ca.prueba}. \pag{Calidad \fle{} Pruebas del detector}. Anote \textbf{dos} pruebas:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\bfseries Qué se probó & \bfseries Resultado & \bfseries Fecha & \bfseries Hora\\
+\midrule
+Detector de metales & Pasó & 23/11/2026 & 1:40 p.\,m. (13:40)\\
+Expulsor & Pasó & 23/11/2026 & 1:40 p.\,m. (13:40)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Vuelva a \pag{Lotes} \fle{} \texttt{B-Q1-0233}: los dos avisos ya no están. Escriba el motivo y toque \bt{Liberar}. Debe decir \bt{Se puede despachar}.\\
+Diga: \emph{la hora importa: una prueba hecha después de producir no cubre el lote. En la planta solo se anotan pruebas que se hicieron; aquí son de la historia simulada.}
+
+\section{Trazabilidad y una devolución (2 min) · Calidad}
+\pag{Trazabilidad}. En \bt{Lote o partida} escoja \texttt{B-Q1-0231}.
+\begin{enumerate}
+\item Muestre \bt{De qué salió} (leche, insumos, tina) y \bt{A quién se despachó}.
+\item En ese despacho toque \bt{Anotar devolución…}: \emph{La devolvió el cliente}, \texttt{12} piezas, \texttt{empaques inflados al recibirlos}, hora vacía. Confirme.
+\item Diga: \emph{lo devuelto no vuelve a venderse y lo que quedó en la planta se retiene hasta que Calidad lo revise.}
+\item Retiro de producto: en \bt{Lote o partida} escoja \texttt{LECHE-261122-01}. En \bt{A dónde fue} salen la tina y el lote; más abajo, el cliente y la remisión.\\ Diga: \emph{si esa leche tuviera un problema, en segundos se sabe a quién llegó.}
+\end{enumerate}
+El cuadro de duración muestra muchas horas de espera en cámara porque el despacho de la historia se anotó el día de la demostración.
+
+\section{Por qué dos lotes iguales tardan distinto (2 min) · Calidad}
+\pag{Producción \fle{} Tiempos}. Toque \texttt{B-Q1-0233} y compare con \texttt{B-Q1-0231}.
+\begin{itemize}
+\item Los dos son de 1.098 piezas. El \texttt{0233} tardó \textbf{42,7 minutos más}.
+\item \textbf{39,3 minutos} de esa diferencia son paros no programados: entre ellos, 25 minutos del robot en falla desde las 2:25 p.\,m.
+\item Diga: \emph{el MES separa en qué se fue el tiempo y a quién le toca. El porqué de cada paro lo anota una persona.}
+\end{itemize}
+
+\section{El mes para el negocio (1 min) · Calidad}
+\pag{Informes \fle{} Informe del mes}.
+\begin{itemize}
+\item Muestre \bt{El mes en una mirada} y las órdenes (se miden en piezas buenas). Se abre noviembre, el mes de la historia.
+\item En \bt{Ver otro mes} escoja el mes actual y muestre \bt{Decisiones que se tomaron}: ahí están la retención y la liberación, porque una decisión cuenta en el mes en que se toma. Vuelva a noviembre para lo demás.
+\item La plata perdida es una \textbf{estimación} con los precios del modelo del negocio, no el costo contable.
+\item El aviso de \emph{dato completo} sale bajo porque la historia trae pocos turnos. Diga: \emph{el MES dice cuándo le faltan datos en vez de rellenarlos.}
+\end{itemize}
+
+\section*{Para cerrar (30 segundos)}
+\begin{atencion}{Diga}
+Falta probarlo con los equipos reales y con usuarios de la planta, y que Calidad confirme valores como la vigencia de siete horas de las pruebas del detector.
+\end{atencion}
+
+\section{Preguntas probables}
+\begin{longtable}{@{}p{4.6cm}p{11.6cm}@{}}
+\toprule
+\bfseries Pregunta & \bfseries Respuesta corta\\
+\midrule
+\endhead
+¿Son datos de la planta? & No. Todos los registros son simulados.\\
+¿Está conectado a la línea? & No en esta demostración. El MES sabe recibir informes del SCADA del proyecto y enviarle órdenes; contra ese SCADA solo se comprobó que le llegan las órdenes y los paros. Con otro flujo en la línea no recibe datos.\\
+¿Cumple las normas ISA? & No se afirma. Se comparó con ediciones anteriores de ISA-95 (parte 1), ISA-88 (parte 1) y partes de ISA-18.2, y quedan cosas por hacer, como el informe de cada lote.\\
+Los documentos hablaban de otra plataforma & El prototipo se hizo con Node-RED, PostgreSQL y Power BI para demostrar funciones. No es la plataforma presupuestada.\\
+¿Y si el MES se cae? & La producción no depende de él. Se anota en papel con su hora y se pasa después; sin la liberación de Calidad no se despacha.\\
+¿Quién puede liberar? & Solo Calidad, con motivo. Queda quién, cuándo y por qué, y no se borra.\\
+\bottomrule
+\end{longtable}
+
+\section{Lo que no conviene abrir}
+\begin{itemize}
+\item \pag{Producción \fle{} Órdenes y paros}: en la demostración el envío no está disponible.
+\item \pag{Informes \fle{} Conexión con el SCADA}: muestra la escucha apagada, que es lo esperado en la demostración.
+\end{itemize}
+
+\end{document}

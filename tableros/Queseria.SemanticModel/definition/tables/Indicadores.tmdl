@@ -1,0 +1,106 @@
+table Indicadores
+	lineageTag: 555f346e-3a69-41ef-a7bd-05e763ef8bbc
+
+	measure 'Valor del mes' =
+			VAR k = SELECTEDVALUE(Indicadores[Clave])
+			VAR t = SWITCH(k,
+			    "oee", FORMAT([OEE], "0.0 %"),
+			    "disponibilidad", FORMAT([Disponibilidad], "0.0 %"),
+			    "rendimiento", FORMAT([Rendimiento de la línea], "0.0 %"),
+			    "calidad", FORMAT([Calidad], "0.0 %"),
+			    "buenas", FORMAT([Piezas buenas], "#,0"),
+			    "rechazo", FORMAT([Rechazo], "0.0 %"),
+			    "paro", FORMAT([Horas en paro], "#,0.0") & " h",
+			    "paro_sin_causa", FORMAT([Paros largos con causa], "0 %"),
+			    "ordenes_completas", IF([Órdenes cerradas] > 0, FORMAT([Órdenes completas] + 0, "#,0") & " de " & FORMAT([Órdenes cerradas], "#,0"), BLANK()),
+			    "disponible", IF(ISBLANK([Queso disponible hoy (kg)]), BLANK(), FORMAT([Queso disponible hoy (kg)], "#,0") & " kg"),
+			    "bloqueado", IF(ISBLANK([Queso sin visto bueno hoy (kg)]), BLANK(), FORMAT([Queso sin visto bueno hoy (kg)], "#,0") & " kg"),
+			    "espera_calidad", IF(ISBLANK([Horas hasta decidir]), BLANK(), FORMAT([Horas hasta decidir], "#,0.0") & " h"),
+			    "perdida", IF(ISBLANK([Pérdida máxima estimada]), BLANK(), FORMAT([Pérdida mínima estimada], "\$ #,0") & " a " & FORMAT([Pérdida máxima estimada], "\$ #,0")),
+			    "costo_kg", IF(ISBLANK([Costo por kilo]), BLANK(), FORMAT([Costo por kilo], "\$ #,0")),
+			    "rendimiento_queso", IF(ISBLANK([Kilos de queso por 100 L]), BLANK(), FORMAT([Kilos de queso por 100 L], "#,0.0")),
+			    "insumos_dias", IF(ISBLANK([Días que alcanza]), BLANK(), "el que menos: " & FORMAT([Días que alcanza], "#,0.0") & " días"),
+			    "cobertura", FORMAT([Turnos con informe], "0 %"),
+			    "turnos_aprobados", FORMAT([Turnos aprobados], "0 %"),
+			    BLANK())
+			RETURN IF(ISBLANK(k), BLANK(), IF(t = "" || ISBLANK(t), "sin dato", t))
+		lineageTag: fca32c42-0ce3-4194-ad59-109b76bd4e3b
+
+	column Clave
+		dataType: string
+		lineageTag: cb0f7084-5f75-4a82-a1d2-0362f46ba88b
+		summarizeBy: none
+		sourceColumn: id
+
+	column 'Número'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 12219986-0adb-4535-a003-a5d30960fa53
+		summarizeBy: none
+		sourceColumn: orden
+
+	column Grupo
+		dataType: string
+		lineageTag: a0f2fc2e-f94c-4291-aae1-66e92f671343
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column Indicador
+		dataType: string
+		sortByColumn: 'Número'
+		lineageTag: 0f0a2729-8120-4031-af43-d74eb428b288
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column 'Para qué sirve'
+		dataType: string
+		lineageTag: 2a16b151-a587-4427-ac6b-983e137d4ab3
+		summarizeBy: none
+		sourceColumn: objetivo
+
+	column 'Cómo se calcula'
+		dataType: string
+		lineageTag: 644ecd75-c43e-49c7-a866-8b596e2806ac
+		summarizeBy: none
+		sourceColumn: definicion
+
+	column Responde
+		dataType: string
+		lineageTag: d60dd6c4-5020-4704-a73d-18adfb492fc4
+		summarizeBy: none
+		sourceColumn: responsable
+
+	column 'De dónde sale'
+		dataType: string
+		lineageTag: 81aea29a-7e62-4eeb-a509-0f1f05d9bc62
+		summarizeBy: none
+		sourceColumn: recurso
+
+	column 'Cada cuánto'
+		dataType: string
+		lineageTag: 644846ac-fe19-43e0-a76c-5332b92d45fc
+		summarizeBy: none
+		sourceColumn: frecuencia
+
+	column 'Se compara con'
+		dataType: string
+		lineageTag: 0e62ed11-55d1-4b95-a089-87430729238f
+		summarizeBy: none
+		sourceColumn: referencia
+
+	column 'Cómo se muestra'
+		dataType: string
+		lineageTag: 7c84d628-8b79-4c2d-af86-a9ec217b08f2
+		summarizeBy: none
+		sourceColumn: forma
+
+	partition Indicadores = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\indicadores.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"id", type text}, {"orden", Int64.Type}, {"grupo", type text}, {"nombre", type text}, {"objetivo", type text}, {"definicion", type text}, {"responsable", type text}, {"recurso", type text}, {"frecuencia", type text}, {"referencia", type text}, {"forma", type text}}, "en-US")
+				in
+				    Tipos

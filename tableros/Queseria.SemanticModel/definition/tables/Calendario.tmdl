@@ -1,0 +1,39 @@
+table Calendario
+	lineageTag: 1b465e19-9280-4c2f-aa3e-9cf3e5826d45
+
+	column 'Día'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 7e7d6991-efa1-4576-a6d7-c0d832e455fa
+		summarizeBy: none
+		sourceColumn: dia
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: ae0859aa-6179-4de2-a0ee-ca0983fdfe1f
+		summarizeBy: none
+		sourceColumn: mes
+
+	column 'Día del mes'
+		dataType: int64
+		formatString: #,0
+		lineageTag: bb1f8e54-7e96-4373-a8b1-10c52532046d
+		summarizeBy: none
+		sourceColumn: dia_del_mes
+
+	column 'Día de la semana'
+		dataType: string
+		lineageTag: 45c7103b-f50a-452a-ad37-75228f622f34
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+	partition Calendario = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\calendario.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"dia", type date}, {"mes", type text}, {"dia_del_mes", Int64.Type}, {"dia_semana", type text}}, "en-US")
+				in
+				    Tipos

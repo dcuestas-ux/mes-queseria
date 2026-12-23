@@ -1,0 +1,17 @@
+{
+    "_ayuda": "Copia este archivo como correo.local.json (en esta misma carpeta) y llénalo. Mientras enviar sea false, los avisos solo quedan en la bandeja (carpeta salida_correo). correo.local.json no se sube a Git ni se muestra en el MES.",
+    "_gmail": "Con Gmail: activa la verificación en dos pasos y crea una contraseña de aplicación en https://myaccount.google.com/apppasswords. Usa esa clave de 16 letras, no tu contraseña normal.",
+    "_ojo": "Antes de poner enviar en true, apaga el correo del cierre de turno del SCADA, o llegarán dos correos por turno.",
+    "enviar": false,
+    "servidor": "smtp.gmail.com",
+    "puerto": 465,
+    "seguro": true,
+    "usuario": "tu.correo@gmail.com",
+    "contrasena": "contraseña de aplicación de 16 letras",
+    "para": {
+        "JQ": "destinatario@ejemplo.com",
+        "CA": "destinatario@ejemplo.com",
+        "defecto": ""
+    },
+    "copia": ""
+}

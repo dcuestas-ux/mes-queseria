@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "paros_rechazos",
+  "position": {
+    "x": 648,
+    "y": 88,
+    "z": 0,
+    "width": 616,
+    "height": 340,
+    "tabOrder": 945
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rechazos por causa"
+                    }
+                  },
+                  "Property": "Causa"
+                }
+              },
+              "queryRef": "Rechazos por causa.Causa",
+              "nativeQueryRef": "Causa"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rechazos por causa"
+                    }
+                  },
+                  "Property": "Rechazadas por causa"
+                }
+              },
+              "queryRef": "Rechazos por causa.Rechazadas por causa",
+              "nativeQueryRef": "Rechazadas por causa"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Rechazos por causa"
+                  }
+                },
+                "Property": "Rechazadas por causa"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Piezas rechazadas por causa, de mayor a menor'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,43 @@
+table Corte
+	lineageTag: 02940a79-9e1d-406c-af41-489780bdbbdb
+
+	measure 'Corte de los datos' = "Datos preparados el " & FORMAT(MAX(Corte[Generado]), "dd/MM/yyyy HH:mm") & IF(MAXX(Corte, IF(Corte[Datos simulados], 1, 0)) = 1, "  ·  CIFRAS SIMULADAS: no son datos de planta", "")
+		lineageTag: d9e59311-cca2-41bc-a4a0-cfe7fa26f5dc
+
+	column Generado
+		dataType: dateTime
+		formatString: dd/MM/yyyy HH:mm
+		lineageTag: a527cf14-ec0f-497c-af66-0d9085e4eed5
+		summarizeBy: none
+		sourceColumn: generado
+
+	column 'Datos simulados'
+		dataType: boolean
+		lineageTag: 4b16499f-be6f-42ae-a7c5-7ac3d221ff3f
+		summarizeBy: none
+		sourceColumn: datos_simulados
+
+	column 'Precios usados'
+		dataType: string
+		lineageTag: 16eaa1a8-62f1-4302-aaa5-fbaf57525b1c
+		summarizeBy: none
+		sourceColumn: precios
+
+	column Formato
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: a1400183-741d-444d-a58e-e310dc0e6f51
+		summarizeBy: none
+		sourceColumn: formato
+
+	partition Corte = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\corte.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"generado", type datetime}, {"datos_simulados", type logical}, {"precios", type text}, {"formato", Int64.Type}}, "en-US")
+				in
+				    Tipos

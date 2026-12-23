@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "plata_tabla",
+  "position": {
+    "x": 648,
+    "y": 88,
+    "z": 0,
+    "width": 616,
+    "height": 300,
+    "tabOrder": 945
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pérdidas"
+                    }
+                  },
+                  "Property": "Concepto"
+                }
+              },
+              "queryRef": "Pérdidas.Concepto",
+              "nativeQueryRef": "Concepto"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pérdidas"
+                    }
+                  },
+                  "Property": "Pérdida mínima estimada"
+                }
+              },
+              "queryRef": "Pérdidas.Pérdida mínima estimada",
+              "nativeQueryRef": "Pérdida mínima estimada"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pérdidas"
+                    }
+                  },
+                  "Property": "Pérdida máxima estimada"
+                }
+              },
+              "queryRef": "Pérdidas.Pérdida máxima estimada",
+              "nativeQueryRef": "Pérdida máxima estimada"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Pérdidas"
+                  }
+                },
+                "Property": "Concepto"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pérdida estimada: es de gestión, no el costo contable'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

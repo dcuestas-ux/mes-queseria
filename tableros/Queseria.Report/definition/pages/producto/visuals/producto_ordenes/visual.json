@@ -1,0 +1,162 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "producto_ordenes",
+  "position": {
+    "x": 16,
+    "y": 88,
+    "z": 0,
+    "width": 760,
+    "height": 616,
+    "tabOrder": 882
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Órdenes"
+                    }
+                  },
+                  "Property": "Orden"
+                }
+              },
+              "queryRef": "Órdenes.Orden",
+              "nativeQueryRef": "Orden"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Órdenes"
+                    }
+                  },
+                  "Property": "Producto"
+                }
+              },
+              "queryRef": "Órdenes.Producto",
+              "nativeQueryRef": "Producto"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Órdenes"
+                    }
+                  },
+                  "Property": "Meta"
+                }
+              },
+              "queryRef": "Órdenes.Meta",
+              "nativeQueryRef": "Meta"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Órdenes"
+                    }
+                  },
+                  "Property": "Buenas"
+                }
+              },
+              "queryRef": "Órdenes.Buenas",
+              "nativeQueryRef": "Buenas"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Órdenes"
+                    }
+                  },
+                  "Property": "Faltaron"
+                }
+              },
+              "queryRef": "Órdenes.Faltaron",
+              "nativeQueryRef": "Faltaron"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Órdenes"
+                    }
+                  },
+                  "Property": "Completa"
+                }
+              },
+              "queryRef": "Órdenes.Completa",
+              "nativeQueryRef": "Completa"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Órdenes"
+                    }
+                  },
+                  "Property": "Estado"
+                }
+              },
+              "queryRef": "Órdenes.Estado",
+              "nativeQueryRef": "Estado"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Órdenes"
+                  }
+                },
+                "Property": "Faltaron"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Órdenes frente a su meta en piezas buenas'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

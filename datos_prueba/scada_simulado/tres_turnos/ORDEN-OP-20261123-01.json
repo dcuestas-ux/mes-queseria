@@ -1,0 +1,42 @@
+{
+ "tipo": "registro_orden",
+ "version": 1,
+ "id": "OP-20261123-01",
+ "estado": "COMPLETADA",
+ "origen": "P3-SCADA",
+ "linea": "E16",
+ "producto": "Queso campesino 500 g",
+ "receta": "RM-Q1-v3",
+ "tina": "TQ-301",
+ "meta_piezas": 1098,
+ "piezas_por_lote": 1098,
+ "producido": 1099,
+ "procesadas": 1103,
+ "excedente": 5,
+ "rechazadas": 4,
+ "producido_turno": 1099,
+ "rechazadas_turno": 4,
+ "cumplimiento": 1.0046,
+ "rendimiento_buenas": 0.9964,
+ "recibida": "2026-11-23T11:00:33.000Z",
+ "inicio_real": "2026-11-23T11:01:10.600Z",
+ "cumplida": "2026-11-23T12:59:17.800Z",
+ "cierre": "2026-11-23T12:59:47.800Z",
+ "duracion_s": 7087,
+ "duracion_hasta_cierre_s": 7117,
+ "ventana_programada_s": 9000,
+ "a_tiempo": true,
+ "ritmo_piezas_h": 558.3,
+ "ciclo_medio_s": 6.43,
+ "lotes": [
+  {
+   "id": "B-Q1-0231",
+   "piezas": 1098,
+   "buenas": 1094,
+   "rechazadas": 4,
+   "inicio": "2026-11-23T11:01:10.600Z",
+   "fin": "2026-11-23T12:59:17.800Z",
+   "duracion_s": 7087
+  }
+ ]
+}

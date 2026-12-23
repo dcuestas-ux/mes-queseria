@@ -1,0 +1,389 @@
+{
+ "tipo": "registro_turno",
+ "version": 2,
+ "id": "TURNO-E16-20261125-0500",
+ "origen": "P3-SCADA",
+ "responsable": "Ana Gómez",
+ "trabajadores": [
+  "Luis Pérez",
+  "Marta Ruiz"
+ ],
+ "observaciones_supervisor": "El empaque esperó el oreo hasta las 10:25; el modo automático arrancó la línea al llegar la orden de campesino. Atasco de película de 9 min hacia las 11:35. Relevo a las 12:00 con la orden de campesino a medias; la de doble crema queda en cola.",
+ "datos_turno_completos": true,
+ "planta": "Lácteos Fúquene S.A.S. · Quesería",
+ "linea": "E16 · carga de la termoformadora",
+ "inicio": "2026-11-25T10:00:11.000Z",
+ "fin": "2026-11-25T17:00:01.200Z",
+ "tiempos_s": {
+  "turno": 25190,
+  "en_marcha": 5117,
+  "programado": 5657,
+  "paro_programado": 0,
+  "sin_programa": 19533,
+  "paros": 540
+ },
+ "oee": {
+  "disponibilidad": 0.9045,
+  "rendimiento": 0.8549,
+  "calidad": 0.9547,
+  "oee": 0.7382,
+  "base": "tiempo_programado",
+  "utilizacion": 0.2246,
+  "oee_turno_completo": 0.1658
+ },
+ "produccion": {
+  "buenas": 696,
+  "fallidas": 33,
+  "plan": 942,
+  "cumplimiento_plan": 0.7382,
+  "procesadas": 729,
+  "sin_orden": {
+   "buenas": 0,
+   "rechazadas": 0
+  },
+  "calidad_origen": "inspeccion_E18",
+  "rechazos_por_causa": {
+   "Bajo peso": 31,
+   "Metal detectado": 2
+  }
+ },
+ "perdidas_piezas": {
+  "teorico": 942,
+  "paros": 90,
+  "velocidad": 123,
+  "rechazos": 33
+ },
+ "piezas_hora": 442.9,
+ "peso_inspeccion": {
+  "n": 729,
+  "medio_g": 506.3,
+  "desviacion_g": 6.7,
+  "min_g": 484.5,
+  "max_g": 528.4,
+  "minimo_g": 495,
+  "margen_g": 11.3,
+  "bajo_minimo": 32,
+  "limite_aplicado_g": 495,
+  "bajo_limite_aplicado": 32,
+  "aceptadas_bajo_limite_orden": 0,
+  "especificaciones_sincronizadas": true,
+  "limites_g": [
+   {
+    "desde": "2026-11-25T15:25:51.600Z",
+    "minimo_g": 495
+   }
+  ],
+  "tendencia": [
+   {
+    "desde": "2026-11-25T15:00:11.000Z",
+    "n": 294,
+    "medio_g": 506.4,
+    "desviacion_g": 6.9,
+    "bajo_minimo": 16,
+    "rechazadas_peso": 15
+   },
+   {
+    "desde": "2026-11-25T16:00:11.000Z",
+    "n": 435,
+    "medio_g": 506.2,
+    "desviacion_g": 6.6,
+    "bajo_minimo": 16,
+    "rechazadas_peso": 16
+   }
+  ],
+  "cpk_inferior": 0.56,
+  "pct_bajo_minimo_esperado": 4.63,
+  "peso_objetivo_g": 521.8,
+  "histograma": [
+   {
+    "desde_g": 484,
+    "n": 1
+   },
+   {
+    "desde_g": 486,
+    "n": 1
+   },
+   {
+    "desde_g": 488,
+    "n": 1
+   },
+   {
+    "desde_g": 490,
+    "n": 7
+   },
+   {
+    "desde_g": 492,
+    "n": 12
+   },
+   {
+    "desde_g": 494,
+    "n": 21
+   },
+   {
+    "desde_g": 496,
+    "n": 35
+   },
+   {
+    "desde_g": 498,
+    "n": 53
+   },
+   {
+    "desde_g": 500,
+    "n": 62
+   },
+   {
+    "desde_g": 502,
+    "n": 83
+   },
+   {
+    "desde_g": 504,
+    "n": 88
+   },
+   {
+    "desde_g": 506,
+    "n": 72
+   },
+   {
+    "desde_g": 508,
+    "n": 73
+   },
+   {
+    "desde_g": 510,
+    "n": 64
+   },
+   {
+    "desde_g": 512,
+    "n": 53
+   },
+   {
+    "desde_g": 514,
+    "n": 50
+   },
+   {
+    "desde_g": 516,
+    "n": 28
+   },
+   {
+    "desde_g": 518,
+    "n": 12
+   },
+   {
+    "desde_g": 520,
+    "n": 6
+   },
+   {
+    "desde_g": 522,
+    "n": 5
+   },
+   {
+    "desde_g": 524,
+    "n": 1
+   },
+   {
+    "desde_g": 528,
+    "n": 1
+   }
+  ]
+ },
+ "robot": {
+  "tomas": 729,
+  "fallidas": 4,
+  "fuente": "abb"
+ },
+ "alarmas_turno": [
+  {
+   "hora": "11:30:13",
+   "sistema": "TURNO",
+   "mensaje": "Activa · [MEDIA] Al turno le quedan 30 min para el límite de 7 h"
+  }
+ ],
+ "gestion_alarmas": {
+  "norma": "ANSI/ISA-18.2 · referencias por operador de ISA-18.2 y EEMUA 191",
+  "indicativo": false,
+  "anunciadas": 1,
+  "promedio_por_10min": 0.02,
+  "pico_en_10min": 1,
+  "pct_periodos_en_avalancha": 0,
+  "por_prioridad": {
+   "ALTA": 0,
+   "MEDIA": 1,
+   "BAJA": 0
+  },
+  "repetitivas": [],
+  "fugaces": 0,
+  "obsoletas": [],
+  "umbral_obsoleta_s": 3600,
+  "mas_frecuentes": [
+   {
+    "clave": "turno.limite",
+    "sistema": "TURNO",
+    "mensaje": "Al turno le quedan 1 min para el límite de 7 h",
+    "prioridad": "MEDIA",
+    "veces": 1,
+    "mientras_suprimida": 0
+   }
+  ],
+  "reconocidas": 0,
+  "normalizadas_sin_reconocer": 0,
+  "mediana_reconocer_s": null,
+  "activaciones_ocultadas": 0,
+  "supresiones": [],
+  "referencias": {
+   "promedio_por_10min": 1,
+   "maximo_manejable_por_10min": 2,
+   "pico_en_10min": 10,
+   "pct_periodos_en_avalancha": 1,
+   "obsoletas": 5,
+   "reparto_prioridad_pct": {
+    "ALTA": 5,
+    "MEDIA": 15,
+    "BAJA": 80
+   }
+  }
+ },
+ "control_de_acceso": {
+  "activo": false,
+  "cerrado_por": null,
+  "usuarios": [],
+  "acciones_denegadas": 0
+ },
+ "datos_de_ensayo": false,
+ "paros_programados": [],
+ "linea_tiempo": {
+  "programa": [
+   {
+    "estado": "SIN_PROGRAMA",
+    "desde": "2026-11-25T10:00:11.000Z",
+    "hasta": "2026-11-25T15:25:44.300Z"
+   },
+   {
+    "estado": "PROGRAMADO",
+    "desde": "2026-11-25T15:25:44.300Z",
+    "hasta": "2026-11-25T17:00:01.200Z"
+   }
+  ],
+  "linea": [
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T10:00:11.000Z",
+    "hasta": "2026-11-25T15:25:44.300Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T15:25:44.300Z",
+    "hasta": "2026-11-25T16:35:12.600Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T16:35:12.600Z",
+    "hasta": "2026-11-25T16:44:12.900Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T16:44:12.900Z",
+    "hasta": "2026-11-25T17:00:01.200Z"
+   }
+  ],
+  "nx": [
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T10:00:11.000Z",
+    "hasta": "2026-11-25T15:25:43.000Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T15:25:43.000Z",
+    "hasta": "2026-11-25T16:35:12.600Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T16:35:12.600Z",
+    "hasta": "2026-11-25T16:44:12.900Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T16:44:12.900Z",
+    "hasta": "2026-11-25T17:00:01.200Z"
+   }
+  ],
+  "abb": [
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T10:00:11.000Z",
+    "hasta": "2026-11-25T15:25:44.300Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T15:25:44.300Z",
+    "hasta": "2026-11-25T17:00:01.200Z"
+   }
+  ]
+ },
+ "orden": {
+  "id": "OP-20261125-Q1",
+  "estado": "EN_CURSO",
+  "producto": "Q1 campesino 500 g",
+  "receta": "RM-Q1-v3",
+  "tina": "TQ-301",
+  "meta_piezas": 1098,
+  "piezas_por_lote": 1098,
+  "producido": 696,
+  "procesadas": 729,
+  "excedente": 0,
+  "rechazadas": 33,
+  "producido_turno": 696,
+  "rechazadas_turno": 33,
+  "cumplimiento": 0.6639,
+  "inicio_real": "2026-11-25T15:25:51.600Z",
+  "cumplida": null,
+  "ventana_programada_s": 12600,
+  "peso_minimo_g": 495,
+  "peso_objetivo_g": 510,
+  "lotes": [
+   {
+    "id": "B-Q1-0241",
+    "piezas": 1098,
+    "buenas": 696,
+    "rechazadas": 33,
+    "inicio": "2026-11-25T15:25:51.600Z",
+    "fin": null,
+    "duracion_s": 5650
+   }
+  ]
+ },
+ "ordenes_cerradas": [],
+ "automatizacion": {
+  "modo_automatico_al_cierre": true,
+  "inicios_automaticos": 1,
+  "cierres_automaticos": 0,
+  "cancelados_por_operador": 0,
+  "decisiones_en_casos_especiales": 0
+ },
+ "zona_horaria": "America/Bogota",
+ "ciclo_ideal_s": 6,
+ "ciclo_medio_turno_s": 7.02,
+ "ciclo_medido_s": 7,
+ "referencia_caso": {
+  "fuente": "Caso de estudio, módulo 4 (termoformadora E16)",
+  "oee_carga_manual": 0.6221,
+  "oee_con_robot": 0.6998
+ },
+ "paros": [
+  {
+   "equipo": "Banda NX",
+   "estado": "DETENIDO",
+   "desde": "2026-11-25T16:35:12.600Z",
+   "hasta": "2026-11-25T16:44:12.900Z",
+   "duracion_s": 540
+  }
+ ],
+ "paros_total": 1,
+ "eventos": {
+  "comandos": 4,
+  "confirmados": 4,
+  "bloqueos": 0,
+  "alarmas": 1,
+  "sin_respuesta": 0
+ },
+ "mes_ack": "2026-11-25T17:00:05.200Z"
+}

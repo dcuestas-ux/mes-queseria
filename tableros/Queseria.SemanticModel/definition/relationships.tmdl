@@ -1,0 +1,43 @@
+relationship e386d64b-d47f-4380-a1e5-1b9b2ed14e59
+	fromColumn: 'Producción por día'.'Día'
+	toColumn: Calendario.'Día'
+
+relationship d9a79ca8-d44a-4b97-ae50-6159a0121a25
+	fromColumn: 'Paros por causa'.'Día'
+	toColumn: Calendario.'Día'
+
+relationship 71a0598d-b3b5-46f8-a8ca-ab7e1c8c7462
+	fromColumn: 'Fallas por equipo'.'Día'
+	toColumn: Calendario.'Día'
+
+relationship 8380027b-a680-4eea-a6c4-dff5afde8508
+	fromColumn: 'Rechazos por causa'.'Día'
+	toColumn: Calendario.'Día'
+
+relationship 60ba7dd3-b403-4199-a7c2-f4f172bfe3b9
+	fromColumn: 'Lotes empacados'.Empacado
+	toColumn: Calendario.'Día'
+
+relationship e375ede2-47d3-4a39-a798-447dda0ea28c
+	fromColumn: 'Costo por lote'.Abierto
+	toColumn: Calendario.'Día'
+
+relationship 91861643-df29-4c43-ac82-aff2fda222c9
+	fromColumn: Calendario.'Mes (año-mes)'
+	toColumn: Meses.'Mes (año-mes)'
+
+relationship 34ba3df1-159b-48bf-ae13-dc9c966a01bf
+	fromColumn: 'Órdenes'.'Mes (año-mes)'
+	toColumn: Meses.'Mes (año-mes)'
+
+relationship 1c36b192-fc6f-4488-a0c2-278eb889b51c
+	fromColumn: 'Pérdidas'.'Mes (año-mes)'
+	toColumn: Meses.'Mes (año-mes)'
+
+relationship 4dbab1fc-ae89-4487-ac53-4856b27d2530
+	fromColumn: Insumos.'Mes (año-mes)'
+	toColumn: Meses.'Mes (año-mes)'
+
+relationship a081fe10-46e5-4a6e-a609-0ad3ae959b6a
+	fromColumn: 'Rendimiento por queso'.'Mes (año-mes)'
+	toColumn: Meses.'Mes (año-mes)'

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "producto_insumos",
+  "position": {
+    "x": 788,
+    "y": 512,
+    "z": 0,
+    "width": 476,
+    "height": 192,
+    "tabOrder": 5199
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Insumos"
+                    }
+                  },
+                  "Property": "Insumo"
+                }
+              },
+              "queryRef": "Insumos.Insumo",
+              "nativeQueryRef": "Insumo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Insumos"
+                    }
+                  },
+                  "Property": "Medida"
+                }
+              },
+              "queryRef": "Insumos.Medida",
+              "nativeQueryRef": "Medida"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Insumos"
+                    }
+                  },
+                  "Property": "Días que alcanza"
+                }
+              },
+              "queryRef": "Insumos.Días que alcanza",
+              "nativeQueryRef": "Días que alcanza"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Insumos"
+                  }
+                },
+                "Property": "Días que alcanza"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Insumos: días de producción que alcanzan'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

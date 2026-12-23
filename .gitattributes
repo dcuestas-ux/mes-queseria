@@ -1,0 +1,4 @@
+# el flujo lo genera tools/generar_flujo.js al arrancar el MES, siempre con fin de línea LF
+node-red/flows.json text eol=lf
+# los esquemas de MESA se guardan byte a byte: su huella se comprueba
+esquemas/b2mml/xsd/* -text

@@ -1,0 +1,21 @@
+model Model
+	culture: es-CO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-CO
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Corte
+ref table Meses
+ref table Calendario
+ref table 'Producción por día'
+ref table 'Paros por causa'
+ref table 'Fallas por equipo'
+ref table 'Rechazos por causa'
+ref table 'Órdenes'
+ref table 'Lotes empacados'
+ref table 'Pérdidas'
+ref table 'Costo por lote'
+ref table Insumos
+ref table 'Rendimiento por queso'
+ref table Indicadores

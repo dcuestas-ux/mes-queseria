@@ -1,0 +1,14 @@
+__pycache__/
+*.local.json
+# dónde está el SCADA en este computador, si el MES no lo encuentra solo
+config/carpeta_scada.txt
+node_modules/
+node-red/.config*.json
+node-red/.mes-en-marcha-*.json
+salida_correo/
+node-red/*.backup
+node-red/.*.backup
+
+# los datos que el MES prepara para Power BI (se regeneran con un botón)
+tableros/datos/
+tableros/**/.pbi/

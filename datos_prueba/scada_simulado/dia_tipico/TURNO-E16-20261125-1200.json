@@ -1,0 +1,509 @@
+{
+ "tipo": "registro_turno",
+ "version": 2,
+ "id": "TURNO-E16-20261125-1200",
+ "origen": "P3-SCADA",
+ "responsable": "Carlos Rojas",
+ "trabajadores": [
+  "Andrea Mejía",
+  "Julián Torres"
+ ],
+ "observaciones_supervisor": "Campesino cumplido y doble crema encadenada sin parar la línea. Falla del robot de 14 min por la puerta de la celda y atasco de película de 6 min. Al cumplirse la doble crema la línea se detuvo sola: no hay más órdenes programadas.",
+ "datos_turno_completos": true,
+ "planta": "Lácteos Fúquene S.A.S. · Quesería",
+ "linea": "E16 · carga de la termoformadora",
+ "inicio": "2026-11-25T17:00:06.200Z",
+ "fin": "2026-11-25T23:59:40.000Z",
+ "tiempos_s": {
+  "turno": 25174,
+  "en_marcha": 8379,
+  "programado": 9589,
+  "paro_programado": 0,
+  "sin_programa": 15585,
+  "paros": 1211
+ },
+ "oee": {
+  "disponibilidad": 0.8738,
+  "rendimiento": 0.8565,
+  "calidad": 0.959,
+  "oee": 0.7177,
+  "base": "tiempo_programado",
+  "utilizacion": 0.3809,
+  "oee_turno_completo": 0.2734
+ },
+ "produccion": {
+  "buenas": 1147,
+  "fallidas": 49,
+  "plan": 1598,
+  "cumplimiento_plan": 0.7177,
+  "procesadas": 1196,
+  "sin_orden": {
+   "buenas": 0,
+   "rechazadas": 0
+  },
+  "calidad_origen": "inspeccion_E18",
+  "rechazos_por_causa": {
+   "Bajo peso": 46,
+   "Metal detectado": 3
+  }
+ },
+ "perdidas_piezas": {
+  "teorico": 1598,
+  "paros": 202,
+  "velocidad": 200,
+  "rechazos": 49
+ },
+ "piezas_hora": 430.6,
+ "peso_inspeccion": {
+  "n": 1196,
+  "medio_g": 506.5,
+  "desviacion_g": 6.5,
+  "min_g": 483.9,
+  "max_g": 525.4,
+  "minimo_g": 495,
+  "margen_g": 11.5,
+  "bajo_minimo": 46,
+  "limite_aplicado_g": 495,
+  "bajo_limite_aplicado": 46,
+  "aceptadas_bajo_limite_orden": 0,
+  "especificaciones_sincronizadas": true,
+  "limites_g": [
+   {
+    "desde": "2026-11-25T17:00:11.200Z",
+    "minimo_g": 495
+   }
+  ],
+  "tendencia": [
+   {
+    "desde": "2026-11-25T17:00:06.200Z",
+    "n": 513,
+    "medio_g": 506.4,
+    "desviacion_g": 6.4,
+    "bajo_minimo": 21,
+    "rechazadas_peso": 21
+   },
+   {
+    "desde": "2026-11-25T18:00:06.200Z",
+    "n": 341,
+    "medio_g": 506.9,
+    "desviacion_g": 6.6,
+    "bajo_minimo": 11,
+    "rechazadas_peso": 11
+   },
+   {
+    "desde": "2026-11-25T19:00:06.200Z",
+    "n": 342,
+    "medio_g": 506.3,
+    "desviacion_g": 6.4,
+    "bajo_minimo": 14,
+    "rechazadas_peso": 14
+   }
+  ],
+  "cpk_inferior": 0.6,
+  "pct_bajo_minimo_esperado": 3.71,
+  "peso_objetivo_g": 520.8,
+  "histograma": [
+   {
+    "desde_g": 482,
+    "n": 1
+   },
+   {
+    "desde_g": 486,
+    "n": 5
+   },
+   {
+    "desde_g": 488,
+    "n": 1
+   },
+   {
+    "desde_g": 490,
+    "n": 5
+   },
+   {
+    "desde_g": 492,
+    "n": 19
+   },
+   {
+    "desde_g": 494,
+    "n": 29
+   },
+   {
+    "desde_g": 496,
+    "n": 58
+   },
+   {
+    "desde_g": 498,
+    "n": 76
+   },
+   {
+    "desde_g": 500,
+    "n": 88
+   },
+   {
+    "desde_g": 502,
+    "n": 128
+   },
+   {
+    "desde_g": 504,
+    "n": 136
+   },
+   {
+    "desde_g": 506,
+    "n": 145
+   },
+   {
+    "desde_g": 508,
+    "n": 159
+   },
+   {
+    "desde_g": 510,
+    "n": 104
+   },
+   {
+    "desde_g": 512,
+    "n": 96
+   },
+   {
+    "desde_g": 514,
+    "n": 55
+   },
+   {
+    "desde_g": 516,
+    "n": 54
+   },
+   {
+    "desde_g": 518,
+    "n": 21
+   },
+   {
+    "desde_g": 520,
+    "n": 6
+   },
+   {
+    "desde_g": 522,
+    "n": 7
+   },
+   {
+    "desde_g": 524,
+    "n": 3
+   }
+  ]
+ },
+ "robot": {
+  "tomas": 1196,
+  "fallidas": 2,
+  "fuente": "abb"
+ },
+ "alarmas_turno": [
+  {
+   "hora": "18:30:10",
+   "sistema": "TURNO",
+   "mensaje": "Activa · [MEDIA] Al turno le quedan 30 min para el límite de 7 h"
+  },
+  {
+   "hora": "13:05:18",
+   "sistema": "ABB",
+   "mensaje": "Activa · [ALTA] El sistema reporta FALLA"
+  },
+  {
+   "hora": "13:05:18",
+   "sistema": "ABB",
+   "mensaje": "Estado: EN_MARCHA → FALLA"
+  }
+ ],
+ "gestion_alarmas": {
+  "norma": "ANSI/ISA-18.2 · referencias por operador de ISA-18.2 y EEMUA 191",
+  "indicativo": false,
+  "anunciadas": 2,
+  "promedio_por_10min": 0.05,
+  "pico_en_10min": 1,
+  "pct_periodos_en_avalancha": 0,
+  "por_prioridad": {
+   "ALTA": 1,
+   "MEDIA": 1,
+   "BAJA": 0
+  },
+  "repetitivas": [],
+  "fugaces": 0,
+  "obsoletas": [],
+  "umbral_obsoleta_s": 3600,
+  "mas_frecuentes": [
+   {
+    "clave": "abb.falla",
+    "sistema": "ABB",
+    "mensaje": "El sistema reporta FALLA",
+    "prioridad": "ALTA",
+    "veces": 1,
+    "mientras_suprimida": 0
+   },
+   {
+    "clave": "turno.limite",
+    "sistema": "TURNO",
+    "mensaje": "Al turno le quedan 1 min para el límite de 7 h",
+    "prioridad": "MEDIA",
+    "veces": 1,
+    "mientras_suprimida": 0
+   }
+  ],
+  "reconocidas": 0,
+  "normalizadas_sin_reconocer": 1,
+  "mediana_reconocer_s": null,
+  "activaciones_ocultadas": 0,
+  "supresiones": [],
+  "referencias": {
+   "promedio_por_10min": 1,
+   "maximo_manejable_por_10min": 2,
+   "pico_en_10min": 10,
+   "pct_periodos_en_avalancha": 1,
+   "obsoletas": 5,
+   "reparto_prioridad_pct": {
+    "ALTA": 5,
+    "MEDIA": 15,
+    "BAJA": 80
+   }
+  }
+ },
+ "control_de_acceso": {
+  "activo": false,
+  "cerrado_por": null,
+  "usuarios": [],
+  "acciones_denegadas": 0
+ },
+ "datos_de_ensayo": false,
+ "paros_programados": [],
+ "linea_tiempo": {
+  "programa": [
+   {
+    "estado": "PROGRAMADO",
+    "desde": "2026-11-25T17:00:06.200Z",
+    "hasta": "2026-11-25T19:39:55.400Z"
+   },
+   {
+    "estado": "SIN_PROGRAMA",
+    "desde": "2026-11-25T19:39:55.400Z",
+    "hasta": "2026-11-25T23:59:40.000Z"
+   }
+  ],
+  "linea": [
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T17:00:06.200Z",
+    "hasta": "2026-11-25T18:05:17.200Z"
+   },
+   {
+    "estado": "FALLA",
+    "desde": "2026-11-25T18:05:17.200Z",
+    "hasta": "2026-11-25T18:19:17.200Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T18:19:17.200Z",
+    "hasta": "2026-11-25T18:19:27.500Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T18:19:27.500Z",
+    "hasta": "2026-11-25T18:40:17.800Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T18:40:17.800Z",
+    "hasta": "2026-11-25T18:46:18.100Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T18:46:18.100Z",
+    "hasta": "2026-11-25T19:39:55.400Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T19:39:55.400Z",
+    "hasta": "2026-11-25T23:59:40.000Z"
+   }
+  ],
+  "nx": [
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T17:00:06.200Z",
+    "hasta": "2026-11-25T18:40:17.800Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T18:40:17.800Z",
+    "hasta": "2026-11-25T18:46:18.100Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T18:46:18.100Z",
+    "hasta": "2026-11-25T19:39:55.400Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T19:39:55.400Z",
+    "hasta": "2026-11-25T23:59:40.000Z"
+   }
+  ],
+  "abb": [
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T17:00:06.200Z",
+    "hasta": "2026-11-25T18:05:17.200Z"
+   },
+   {
+    "estado": "FALLA",
+    "desde": "2026-11-25T18:05:17.200Z",
+    "hasta": "2026-11-25T18:19:17.200Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T18:19:17.200Z",
+    "hasta": "2026-11-25T18:19:27.500Z"
+   },
+   {
+    "estado": "EN_MARCHA",
+    "desde": "2026-11-25T18:19:27.500Z",
+    "hasta": "2026-11-25T19:39:55.400Z"
+   },
+   {
+    "estado": "DETENIDO",
+    "desde": "2026-11-25T19:39:55.400Z",
+    "hasta": "2026-11-25T23:59:40.000Z"
+   }
+  ]
+ },
+ "orden": null,
+ "ordenes_cerradas": [
+  {
+   "tipo": "registro_orden",
+   "version": 1,
+   "id": "OP-20261125-Q1",
+   "estado": "COMPLETADA",
+   "origen": "P3-SCADA",
+   "linea": "E16",
+   "producto": "Q1 campesino 500 g",
+   "receta": "RM-Q1-v3",
+   "tina": "TQ-301",
+   "meta_piezas": 1098,
+   "piezas_por_lote": 1098,
+   "producido": 1052,
+   "procesadas": 1102,
+   "excedente": 4,
+   "rechazadas": 50,
+   "producido_turno": 356,
+   "rechazadas_turno": 17,
+   "cumplimiento": 1.0036,
+   "rendimiento_buenas": 0.9546,
+   "recibida": "2026-11-25T15:25:13.000Z",
+   "inicio_real": "2026-11-25T15:25:51.600Z",
+   "cumplida": "2026-11-25T17:43:10.200Z",
+   "cierre": "2026-11-25T17:43:40.200Z",
+   "duracion_s": 8239,
+   "duracion_hasta_cierre_s": 8269,
+   "ventana_programada_s": 12600,
+   "a_tiempo": true,
+   "ritmo_piezas_h": 459.7,
+   "ciclo_medio_s": 7.48,
+   "lotes": [
+    {
+     "id": "B-Q1-0241",
+     "piezas": 1098,
+     "buenas": 1048,
+     "rechazadas": 50,
+     "inicio": "2026-11-25T15:25:51.600Z",
+     "fin": "2026-11-25T17:43:10.200Z",
+     "duracion_s": 8239
+    }
+   ]
+  },
+  {
+   "tipo": "registro_orden",
+   "version": 1,
+   "id": "OP-20261125-Q2",
+   "estado": "COMPLETADA",
+   "origen": "P3-SCADA",
+   "linea": "E16",
+   "producto": "Q2 doble crema 500 g",
+   "receta": "RM-Q2-v1",
+   "tina": "TQ-302",
+   "meta_piezas": 819,
+   "piezas_por_lote": 819,
+   "producido": 791,
+   "procesadas": 823,
+   "excedente": 4,
+   "rechazadas": 32,
+   "producido_turno": 791,
+   "rechazadas_turno": 32,
+   "cumplimiento": 1.0049,
+   "rendimiento_buenas": 0.9611,
+   "recibida": "2026-11-25T15:25:13.000Z",
+   "inicio_real": "2026-11-25T17:43:45.200Z",
+   "cumplida": "2026-11-25T19:39:25.400Z",
+   "cierre": "2026-11-25T19:39:55.400Z",
+   "duracion_s": 6940,
+   "duracion_hasta_cierre_s": 6970,
+   "ventana_programada_s": 27000,
+   "a_tiempo": true,
+   "ritmo_piezas_h": 410.3,
+   "ciclo_medio_s": 8.43,
+   "lotes": [
+    {
+     "id": "B-Q2-0112",
+     "piezas": 819,
+     "buenas": 787,
+     "rechazadas": 32,
+     "inicio": "2026-11-25T17:43:45.200Z",
+     "fin": "2026-11-25T19:39:25.400Z",
+     "duracion_s": 6940
+    }
+   ]
+  }
+ ],
+ "automatizacion": {
+  "modo_automatico_al_cierre": true,
+  "inicios_automaticos": 0,
+  "cierres_automaticos": 2,
+  "cancelados_por_operador": 0,
+  "decisiones_en_casos_especiales": 0
+ },
+ "zona_horaria": "America/Bogota",
+ "ciclo_ideal_s": 6,
+ "ciclo_medio_turno_s": 7.01,
+ "ciclo_medido_s": 7,
+ "referencia_caso": {
+  "fuente": "Caso de estudio, módulo 4 (termoformadora E16)",
+  "oee_carga_manual": 0.6221,
+  "oee_con_robot": 0.6998
+ },
+ "paros": [
+  {
+   "equipo": "Robot ABB",
+   "estado": "FALLA",
+   "desde": "2026-11-25T18:05:17.200Z",
+   "hasta": "2026-11-25T18:19:17.200Z",
+   "duracion_s": 840
+  },
+  {
+   "equipo": "Banda NX",
+   "estado": "DETENIDO",
+   "desde": "2026-11-25T18:40:17.800Z",
+   "hasta": "2026-11-25T18:46:18.100Z",
+   "duracion_s": 360
+  },
+  {
+   "equipo": "Robot ABB",
+   "estado": "DETENIDO",
+   "desde": "2026-11-25T18:19:17.200Z",
+   "hasta": "2026-11-25T18:19:27.500Z",
+   "duracion_s": 10
+  }
+ ],
+ "paros_total": 3,
+ "eventos": {
+  "comandos": 6,
+  "confirmados": 6,
+  "bloqueos": 0,
+  "alarmas": 2,
+  "sin_respuesta": 0
+ },
+ "mes_ack": "2026-11-25T23:59:44.000Z"
+}

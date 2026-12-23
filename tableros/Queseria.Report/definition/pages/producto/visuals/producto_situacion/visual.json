@@ -1,0 +1,102 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "producto_situacion",
+  "position": {
+    "x": 788,
+    "y": 88,
+    "z": 0,
+    "width": 476,
+    "height": 220,
+    "tabOrder": 959
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lotes empacados"
+                    }
+                  },
+                  "Property": "Situación"
+                }
+              },
+              "queryRef": "Lotes empacados.Situación",
+              "nativeQueryRef": "Situación"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lotes empacados"
+                    }
+                  },
+                  "Property": "Lotes"
+                }
+              },
+              "queryRef": "Lotes empacados.Lotes",
+              "nativeQueryRef": "Lotes"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lotes empacados"
+                    }
+                  },
+                  "Property": "Piezas empacadas"
+                }
+              },
+              "queryRef": "Lotes empacados.Piezas empacadas",
+              "nativeQueryRef": "Piezas empacadas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Lotes empacados"
+                    }
+                  },
+                  "Property": "Kilos sin despachar"
+                }
+              },
+              "queryRef": "Lotes empacados.Kilos sin despachar",
+              "nativeQueryRef": "Kilos sin despachar"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Lo empacado en el mes, como está hoy'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

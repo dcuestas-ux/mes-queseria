@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "plata_barras",
+  "position": {
+    "x": 16,
+    "y": 88,
+    "z": 0,
+    "width": 616,
+    "height": 300,
+    "tabOrder": 882
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pérdidas"
+                    }
+                  },
+                  "Property": "Concepto"
+                }
+              },
+              "queryRef": "Pérdidas.Concepto",
+              "nativeQueryRef": "Concepto"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Pérdidas"
+                    }
+                  },
+                  "Property": "Pérdida máxima estimada"
+                }
+              },
+              "queryRef": "Pérdidas.Pérdida máxima estimada",
+              "nativeQueryRef": "Pérdida máxima estimada"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Pérdidas"
+                  }
+                },
+                "Property": "Pérdida máxima estimada"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pérdida estimada por concepto (valor máximo)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

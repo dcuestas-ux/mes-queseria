@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "paros_equipos",
+  "position": {
+    "x": 16,
+    "y": 440,
+    "z": 0,
+    "width": 616,
+    "height": 264,
+    "tabOrder": 4402
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fallas por equipo"
+                    }
+                  },
+                  "Property": "Equipo"
+                }
+              },
+              "queryRef": "Fallas por equipo.Equipo",
+              "nativeQueryRef": "Equipo"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fallas por equipo"
+                    }
+                  },
+                  "Property": "Paros por falla"
+                }
+              },
+              "queryRef": "Fallas por equipo.Paros por falla",
+              "nativeQueryRef": "Paros por falla"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Fallas por equipo"
+                    }
+                  },
+                  "Property": "Horas en falla"
+                }
+              },
+              "queryRef": "Fallas por equipo.Horas en falla",
+              "nativeQueryRef": "Horas en falla"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Fallas por equipo"
+                  }
+                },
+                "Property": "Horas en falla"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fallas por equipo'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

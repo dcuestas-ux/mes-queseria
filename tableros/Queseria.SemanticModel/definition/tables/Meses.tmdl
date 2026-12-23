@@ -1,0 +1,146 @@
+table Meses
+	lineageTag: 33a91aaa-5bdf-401b-acbc-e5ddd4a11db3
+
+	measure 'Turnos con informe' = DIVIDE(SUM(Meses[Turnos cubiertos]), SUM(Meses[Turnos esperados]))
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: 9ed2974b-d397-4740-a2cb-7ec7befe817e
+
+	measure 'Turnos aprobados' = DIVIDE(SUM(Meses[Turnos aprobados (cuenta)]), SUM(Meses[Turnos]))
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: 6d0bb9d4-ca57-4d4c-a315-2d3417f8cb65
+
+	measure 'Paros largos con causa' = DIVIDE(SUM(Meses[Paros largos con causa (cuenta)]), SUM(Meses[Paros largos]))
+		formatString: 0.0 %;-0.0 %;0.0 %
+		lineageTag: a00e6df8-f764-49d5-abdf-e6c8847e961e
+
+	measure 'Queso disponible hoy (kg)' = SUM(Meses[Disponible hoy (kg)])
+		formatString: #,0.0
+		lineageTag: 38180d4d-2711-462e-a581-25b407ca3b6d
+
+	measure 'Queso sin visto bueno hoy (kg)' = SUM(Meses[Bloqueado hoy (kg)])
+		formatString: #,0.0
+		lineageTag: 331a1dfa-08b1-475e-a01f-5e744d837415
+
+	measure 'Horas hasta decidir' = AVERAGE(Meses[Horas hasta decidir (mediana)])
+		formatString: #,0.0
+		lineageTag: ca7f0121-90b2-4646-a22a-6c1b50cc0541
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: 9bba760f-e59b-44ca-a281-e553b94dabdd
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Mes
+		dataType: string
+		sortByColumn: 'Mes (año-mes)'
+		lineageTag: e47a4fee-4c8d-4686-ac67-16982f790b0c
+		summarizeBy: none
+		sourceColumn: nombre_mes
+
+	column 'Mes en curso'
+		dataType: boolean
+		lineageTag: 9d921894-17ee-443d-ac29-15268ac6b09a
+		summarizeBy: none
+		sourceColumn: en_curso
+
+	column 'Datos simulados'
+		dataType: boolean
+		lineageTag: 7bb7ce93-75ab-42c8-af52-47329c481144
+		summarizeBy: none
+		sourceColumn: datos_simulados
+
+	column 'Turnos recibidos'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 66fd297f-9f3c-49ac-a708-807402d6edfc
+		summarizeBy: none
+		sourceColumn: turnos_recibidos
+
+	column 'Turnos esperados'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 37e784d0-dbdd-486d-ae6e-9da073543af7
+		summarizeBy: none
+		sourceColumn: turnos_esperados
+
+	column 'Turnos cubiertos'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 71f02355-9fdd-4722-ae2b-11f4f26d228a
+		summarizeBy: none
+		sourceColumn: turnos_cubiertos
+
+	column Turnos
+		dataType: int64
+		formatString: #,0
+		lineageTag: c8644fe5-b99a-43d6-a991-84046f279c02
+		summarizeBy: none
+		sourceColumn: turnos
+
+	column 'Turnos aprobados (cuenta)'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7afe6ffe-5cf0-4b2e-ad22-fbf97a29baf5
+		summarizeBy: none
+		sourceColumn: turnos_aprobados
+
+	column 'Cerradas en el mes'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0a9229fe-f291-489e-a626-470acec48817
+		summarizeBy: none
+		sourceColumn: ordenes_cerradas
+
+	column 'Completas en el mes'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 63f5c469-84b0-4b1c-a079-cbf6901bbae3
+		summarizeBy: none
+		sourceColumn: ordenes_completas
+
+	column 'Paros largos'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 65766df6-71b5-4c22-a032-fa97c17110d3
+		summarizeBy: none
+		sourceColumn: paros_largos
+
+	column 'Paros largos con causa (cuenta)'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1fb98897-34fa-47da-a7d8-2f138dca7a35
+		summarizeBy: none
+		sourceColumn: paros_largos_con_causa
+
+	column 'Disponible hoy (kg)'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 98e87a5d-d4b9-45d8-ac37-bdd6df459c77
+		summarizeBy: none
+		sourceColumn: disponible_kg
+
+	column 'Bloqueado hoy (kg)'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 284f189c-4fb7-453c-a38b-ae80ea72e8b0
+		summarizeBy: none
+		sourceColumn: bloqueado_kg
+
+	column 'Horas hasta decidir (mediana)'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 719fce56-a8c7-4814-a0b5-b1e14faf7a43
+		summarizeBy: none
+		sourceColumn: horas_hasta_decidir
+
+	partition Meses = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\meses.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"mes", type text}, {"nombre_mes", type text}, {"en_curso", type logical}, {"datos_simulados", type logical}, {"turnos_recibidos", Int64.Type}, {"turnos_esperados", Int64.Type}, {"turnos_cubiertos", Int64.Type}, {"turnos", Int64.Type}, {"turnos_aprobados", Int64.Type}, {"ordenes_cerradas", Int64.Type}, {"ordenes_completas", Int64.Type}, {"paros_largos", Int64.Type}, {"paros_largos_con_causa", Int64.Type}, {"disponible_kg", type number}, {"bloqueado_kg", type number}, {"horas_hasta_decidir", type number}}, "en-US")
+				in
+				    Tipos

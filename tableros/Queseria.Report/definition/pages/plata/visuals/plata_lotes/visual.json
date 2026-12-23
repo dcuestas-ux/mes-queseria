@@ -1,0 +1,162 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "plata_lotes",
+  "position": {
+    "x": 16,
+    "y": 400,
+    "z": 0,
+    "width": 1248,
+    "height": 304,
+    "tabOrder": 4002
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Costo por lote"
+                    }
+                  },
+                  "Property": "Lote"
+                }
+              },
+              "queryRef": "Costo por lote.Lote",
+              "nativeQueryRef": "Lote"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Costo por lote"
+                    }
+                  },
+                  "Property": "Nombre"
+                }
+              },
+              "queryRef": "Costo por lote.Nombre",
+              "nativeQueryRef": "Nombre"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Costo por lote"
+                    }
+                  },
+                  "Property": "Litros"
+                }
+              },
+              "queryRef": "Costo por lote.Litros",
+              "nativeQueryRef": "Litros"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Costo por lote"
+                    }
+                  },
+                  "Property": "Queso (kg)"
+                }
+              },
+              "queryRef": "Costo por lote.Queso (kg)",
+              "nativeQueryRef": "Queso (kg)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Costo por lote"
+                    }
+                  },
+                  "Property": "Costo estimado"
+                }
+              },
+              "queryRef": "Costo por lote.Costo estimado",
+              "nativeQueryRef": "Costo estimado"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Costo por lote"
+                    }
+                  },
+                  "Property": "Costo por kg del lote"
+                }
+              },
+              "queryRef": "Costo por lote.Costo por kg del lote",
+              "nativeQueryRef": "Costo por kg del lote"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Costo por lote"
+                    }
+                  },
+                  "Property": "Costo por kg con el estándar"
+                }
+              },
+              "queryRef": "Costo por lote.Costo por kg con el estándar",
+              "nativeQueryRef": "Costo por kg con el estándar"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Costo por lote"
+                  }
+                },
+                "Property": "Lote"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Costo estimado por lote de tina (sin mano de obra, energía ni sobrepeso)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

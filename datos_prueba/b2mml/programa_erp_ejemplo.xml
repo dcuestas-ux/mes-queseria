@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Programa de producción de EJEMPLO (inventado), como lo mandaría un sistema de gestión (ERP). Va sin fechas para
+     que sirva cualquier día. Se carga en «Producción → Órdenes y paros».
+     The Business To Manufacturing Markup Language (B2MML) is used courtesy of MESA International. -->
+<OperationsSchedule xmlns="http://www.mesa.org/xml/B2MML">
+  <ID>ERP-PROG-EJEMPLO</ID>
+  <OperationsType>Production</OperationsType>
+
+  <OperationsRequest>
+    <ID>ERP-PED-0001</ID>
+    <Priority>1</Priority>
+    <SegmentRequirement>
+      <ID>SR-1</ID>
+      <ProcessSegmentID>EMPAQUE-E16</ProcessSegmentID>
+      <OperationsDefinitionID>EMPAQUE</OperationsDefinitionID>
+      <OperationsSegmentID>CARGA-TERMOFORMADORA</OperationsSegmentID>
+      <EquipmentRequirement><ID>LINEA</ID><EquipmentID>E16</EquipmentID></EquipmentRequirement>
+      <MaterialRequirement>
+        <ID>MR-1</ID>
+        <MaterialDefinitionID>Q1</MaterialDefinitionID>
+        <MaterialUse>Produced</MaterialUse>
+        <Quantity><QuantityString>2196</QuantityString><DataType>integer</DataType><UnitOfMeasure>pieza</UnitOfMeasure></Quantity>
+      </MaterialRequirement>
+    </SegmentRequirement>
+  </OperationsRequest>
+
+  <OperationsRequest>
+    <ID>ERP-PED-0002</ID>
+    <Priority>2</Priority>
+    <SegmentRequirement>
+      <ID>SR-2</ID>
+      <ProcessSegmentID>EMPAQUE-E16</ProcessSegmentID>
+      <OperationsDefinitionID>EMPAQUE</OperationsDefinitionID>
+      <OperationsSegmentID>CARGA-TERMOFORMADORA</OperationsSegmentID>
+      <EquipmentRequirement><ID>LINEA</ID><EquipmentID>E16</EquipmentID></EquipmentRequirement>
+      <MaterialRequirement>
+        <ID>MR-2</ID>
+        <MaterialDefinitionID>Q2</MaterialDefinitionID>
+        <MaterialUse>Produced</MaterialUse>
+        <Quantity><QuantityString>500</QuantityString><DataType>integer</DataType><UnitOfMeasure>kg</UnitOfMeasure></Quantity>
+      </MaterialRequirement>
+    </SegmentRequirement>
+  </OperationsRequest>
+</OperationsSchedule>

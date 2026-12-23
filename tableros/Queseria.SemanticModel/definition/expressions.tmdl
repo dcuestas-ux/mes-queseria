@@ -1,0 +1,2 @@
+expression CarpetaDatos = "C:\ruta\a\mes-queseria\tableros\datos" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 082eb2cd-57bf-4abb-ad5b-950308a2fb34

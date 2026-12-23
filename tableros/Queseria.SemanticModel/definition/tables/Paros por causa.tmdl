@@ -1,0 +1,43 @@
+table 'Paros por causa'
+	lineageTag: e50133f8-cfed-4f30-a104-3fc7be7727de
+
+	measure 'Horas de paro' = DIVIDE(SUM('Paros por causa'[Segundos]), 3600)
+		formatString: #,0.0
+		lineageTag: 9f22dc30-445f-4d4a-af61-709eb8d82376
+
+	column 'Día'
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: f4a5e0d1-d71a-4b75-a84e-2934660933c7
+		summarizeBy: none
+		sourceColumn: dia
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: 3c55446b-bf63-4a38-a9e7-e6b033c4f225
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Causa
+		dataType: string
+		lineageTag: ddb4fda7-8c8e-46af-a68c-d5f07de61c01
+		summarizeBy: none
+		sourceColumn: causa
+
+	column Segundos
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 27182168-6359-4fe7-aaa8-198a5827b219
+		summarizeBy: none
+		sourceColumn: segundos
+
+	partition 'Paros por causa' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\paros_causas.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"dia", type date}, {"mes", type text}, {"causa", type text}, {"segundos", type number}}, "en-US")
+				in
+				    Tipos

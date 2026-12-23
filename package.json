@@ -1,0 +1,15 @@
+{
+  "name": "mes-queseria",
+  "private": true,
+  "description": "MES de la queseria. Fase 1: importacion de los registros del SCADA y base de datos.",
+  "scripts": {
+    "probar": "node --test pruebas/importacion.test.js pruebas/base.test.js pruebas/almacen_pg.test.js pruebas/calidad.test.js pruebas/pantalla_archivos.test.js pruebas/arranque.test.js pruebas/peso.test.js pruebas/retencion.test.js pruebas/tiempos.test.js pruebas/produccion.test.js pruebas/tina_ocupada.test.js pruebas/antes_de_liberar.test.js pruebas/pruebas_del_detector.test.js pruebas/devoluciones.test.js pruebas/demostracion.test.js pruebas/correcciones.test.js pruebas/pasta_hilada.test.js pruebas/vencimiento.test.js pruebas/condiciones.test.js pruebas/depositos.test.js pruebas/informes.test.js pruebas/llegada.test.js pruebas/hoy.test.js pruebas/aprobacion.test.js pruebas/avisos.test.js pruebas/escucha.test.js pruebas/escucha_broker.test.js pruebas/claves_broker.test.js pruebas/acuse.test.js pruebas/mes_negocio.test.js pruebas/pedidos.test.js pruebas/pedidos_broker.test.js pruebas/papel.test.js pruebas/costos.test.js pruebas/documento_mes.test.js pruebas/tableros.test.js pruebas/cierre.test.js pruebas/b2mml.test.js pruebas/copia.test.js pruebas/donde_scada.test.js",
+    "importar": "node src/importar_carpeta.js",
+    "copia": "node scripts/copia.js",
+    "ordenes-scada": "node pruebas/verificar_ordenes_scada.js"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.1",
+    "pg": "8.23.1"
+  }
+}

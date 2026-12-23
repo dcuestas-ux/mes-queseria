@@ -1,0 +1,103 @@
+table 'Lotes empacados'
+	lineageTag: 33fd2154-846c-44a1-a086-9d4608b465f9
+
+	measure Lotes = COUNTROWS('Lotes empacados')
+		formatString: #,0
+		lineageTag: d6ab2d8b-b99b-412f-a209-329556799e19
+
+	measure 'Kilos sin despachar' = SUM('Lotes empacados'[Kilos que quedan])
+		formatString: #,0.0
+		lineageTag: 5c2689e1-1d1d-4718-abcc-f7ff20788605
+
+	measure 'Piezas empacadas' = SUM('Lotes empacados'[Piezas])
+		formatString: #,0
+		lineageTag: 8d3e7e12-e276-4afd-aaf1-1da95be2464f
+
+	column Lote
+		dataType: string
+		lineageTag: e6d1c238-49e7-4f0d-aafb-da3fe2f3df07
+		summarizeBy: none
+		sourceColumn: lote
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: 551b841e-840f-46d3-a395-cc74e28508b1
+		summarizeBy: none
+		sourceColumn: mes
+
+	column Empacado
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 763b52a4-13a1-43b3-a001-a918655782e3
+		summarizeBy: none
+		sourceColumn: dia
+
+	column Producto
+		dataType: string
+		lineageTag: 6d45a861-853d-48f6-a52e-b338a95ef294
+		summarizeBy: none
+		sourceColumn: producto
+
+	column Nombre
+		dataType: string
+		lineageTag: a8c73729-d0fb-4f51-aa71-a877eed41645
+		summarizeBy: none
+		sourceColumn: nombre
+
+	column Piezas
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1a53c24c-6af1-4a57-a95a-7ba5cea2d8af
+		summarizeBy: none
+		sourceColumn: piezas
+
+	column Despachadas
+		dataType: int64
+		formatString: #,0
+		lineageTag: f74634cb-68f3-42c9-aa1a-f12dcec7130b
+		summarizeBy: none
+		sourceColumn: despachadas
+
+	column Quedan
+		dataType: int64
+		formatString: #,0
+		lineageTag: 41d94eec-6e82-4cf9-a674-3d4aea1cf50a
+		summarizeBy: none
+		sourceColumn: quedan
+
+	column 'Kilos que quedan'
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 32a6652c-70c0-48bc-a2ed-067a9f141922
+		summarizeBy: none
+		sourceColumn: kg_que_quedan
+
+	column 'Situación'
+		dataType: string
+		lineageTag: ee49af46-7fff-42e6-aac1-c8cc869cd972
+		summarizeBy: none
+		sourceColumn: situacion
+
+	column 'Estado de Calidad'
+		dataType: string
+		lineageTag: 4c22456a-79c6-4ba8-ad9a-1b083b890a6b
+		summarizeBy: none
+		sourceColumn: estado_calidad
+
+	column Vence
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 6f60762b-45a2-4e58-a9e9-383f31f9a335
+		summarizeBy: none
+		sourceColumn: vence
+
+	partition 'Lotes empacados' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\lotes.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"lote", type text}, {"mes", type text}, {"dia", type date}, {"producto", type text}, {"nombre", type text}, {"piezas", Int64.Type}, {"despachadas", Int64.Type}, {"quedan", Int64.Type}, {"kg_que_quedan", type number}, {"situacion", type text}, {"estado_calidad", type text}, {"vence", type date}}, "en-US")
+				in
+				    Tipos

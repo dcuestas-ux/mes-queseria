@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "producto_rendimiento",
+  "position": {
+    "x": 788,
+    "y": 320,
+    "z": 0,
+    "width": 476,
+    "height": 180,
+    "tabOrder": 3279
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendimiento por queso"
+                    }
+                  },
+                  "Property": "Queso"
+                }
+              },
+              "queryRef": "Rendimiento por queso.Queso",
+              "nativeQueryRef": "Queso"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Rendimiento por queso"
+                    }
+                  },
+                  "Property": "Kilos de queso por 100 L"
+                }
+              },
+              "queryRef": "Rendimiento por queso.Kilos de queso por 100 L",
+              "nativeQueryRef": "Kilos de queso por 100 L"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rendimiento por queso'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

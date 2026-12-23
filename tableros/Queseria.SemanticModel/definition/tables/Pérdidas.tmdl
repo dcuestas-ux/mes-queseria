@@ -1,0 +1,63 @@
+table 'Pérdidas'
+	lineageTag: c6d76e93-b6d1-4324-a774-32c48c583143
+
+	measure 'Pérdida mínima estimada' = IF(ISINSCOPE('Pérdidas'[Concepto]), SUM('Pérdidas'[Mínimo]), MAX(0, SUM('Pérdidas'[Mínimo])))
+		formatString: \$ #,0
+		lineageTag: 735065dc-b7da-4636-a78e-7b2c9d849053
+
+	measure 'Pérdida máxima estimada' = IF(ISINSCOPE('Pérdidas'[Concepto]), SUM('Pérdidas'[Máximo]), MAX(0, SUM('Pérdidas'[Máximo])))
+		formatString: \$ #,0
+		lineageTag: 85660e97-23d1-45cf-a574-1782de1f4e41
+
+	column 'Mes (año-mes)'
+		dataType: string
+		lineageTag: e044ec15-e739-4132-a67d-0c5d815eaad9
+		summarizeBy: none
+		sourceColumn: mes
+
+	column 'Orden del concepto'
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 8a5de152-5037-4075-a9de-8a78f38445a5
+		summarizeBy: none
+		sourceColumn: orden_concepto
+
+	column Concepto
+		dataType: string
+		sortByColumn: 'Orden del concepto'
+		lineageTag: 5d5270ea-1f45-4712-a551-d6f04a6bbb53
+		summarizeBy: none
+		sourceColumn: concepto
+
+	column Piezas
+		dataType: int64
+		formatString: #,0
+		lineageTag: c2daff93-0d67-4a5a-ab4a-ebb7d3a2f450
+		summarizeBy: none
+		sourceColumn: piezas
+
+	column 'Mínimo'
+		dataType: double
+		formatString: \$ #,0
+		lineageTag: 4d8073b8-f22c-438c-a55c-988928984f48
+		summarizeBy: none
+		sourceColumn: minimo
+
+	column 'Máximo'
+		dataType: double
+		formatString: \$ #,0
+		lineageTag: cfec04d6-452f-4875-aea1-9bff1a5f44fb
+		summarizeBy: none
+		sourceColumn: maximo
+
+	partition 'Pérdidas' = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "\perdidas.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Vacios = Table.ReplaceValue(Encabezados, "", null, Replacer.ReplaceValue, Table.ColumnNames(Encabezados)),
+				    Tipos = Table.TransformColumnTypes(Vacios, {{"mes", type text}, {"orden_concepto", Int64.Type}, {"concepto", type text}, {"piezas", Int64.Type}, {"minimo", type number}, {"maximo", type number}}, "en-US")
+				in
+				    Tipos
