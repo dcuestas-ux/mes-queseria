@@ -15,6 +15,7 @@ jobs:
       - name: Pruebas
         shell: bash
         run: |
+          set +e   # GitHub corta al primer fallo y no dejaría escribir el resumen
           correr() {
             "$@" 2>&1 | tee salida.txt
             c=${PIPESTATUS[0]}
