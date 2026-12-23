@@ -10,7 +10,7 @@ const { documentoMes, codigoDe } = require('./documento_mes');
 const { limpio, ROLES_PESO } = require('./calidad');
 const { enTransaccion, Rechazo, comoRechazo } = require('./comun');
 
-const ROLES_CIERRA = ['JQ', 'GE'];                 // lo decidió Claude: falta que lo confirme la empresa
+const ROLES_CIERRA = ['JQ', 'GE'];                 // supuesto de diseño: falta que lo confirme la empresa
 const OBSERVACION_MINIMA = 10;
 
 const redondo = (x, d = 0) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);

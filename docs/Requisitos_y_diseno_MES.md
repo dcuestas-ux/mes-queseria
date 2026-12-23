@@ -596,7 +596,7 @@ Estas reglas las decidí yo y **falta que Calidad las apruebe**. La base de dato
 
 #### Lo escrito en papel (26-nov, N-13, migración 016)
 
-Cuando no se puede anotar en el momento, se anota en un formato numerado y después se pasa. Las reglas las decidió Claude; **las que tocan calidad las confirma Calidad.**
+Cuando no se puede anotar en el momento, se anota en un formato numerado y después se pasa. Las reglas son supuestos de diseño, propuestos con apoyo de IA; **las que tocan calidad las debe confirmar Calidad.**
 
 - **No hay formularios aparte.** En «Producción → Hojas de papel» se abre la hoja (número, por qué hubo papel y quién la llenó a mano) y cada dato se anota en su pantalla de siempre, con sus mismas validaciones. Mientras tanto, una franja fija abajo lo recuerda.
 - **La hora es obligatoria** y no puede estar en el futuro: es la que dice la hoja. «Vacío = ahora» no vale.
