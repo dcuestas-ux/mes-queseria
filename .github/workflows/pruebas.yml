@@ -6,10 +6,22 @@ jobs:
   pruebas:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm ci --ignore-scripts --prefix node-red
-      - run: npm run probar
+      - name: Pruebas
+        shell: bash
+        run: |
+          correr() {
+            "$@" 2>&1 | tee salida.txt
+            c=${PIPESTATUS[0]}
+            if [ "$c" != 0 ]; then
+              resumen=$( { grep -E '✘|✖|Error|^ +at ' salida.txt | head -40; tail -8 salida.txt; } | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+              echo "::error title=$*::$resumen"
+              exit "$c"
+            fi
+          }
+          correr npm run probar
